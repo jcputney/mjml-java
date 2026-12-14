@@ -5,11 +5,11 @@ title: Installation
 
 # Installation
 
-mjml-java is a pure Java MJML-to-HTML renderer with **zero external dependencies** (for the core module). It requires Java 17 or later.
+MJML for Java is a pure Java MJML-to-HTML renderer with **zero external dependencies** (for the core module). It requires Java 17 or later.
 
 ## Modules
 
-mjml-java is a multi-module project. Most users only need the core module:
+MJML for Java is a multi-module project. Most users only need the core module:
 
 | Module | Artifact ID | Description |
 |---|---|---|

@@ -5,7 +5,7 @@ title: "Contributing"
 
 # Contributing
 
-Thank you for your interest in contributing to mjml-java! This guide covers how to set up your development environment, run tests, and submit changes.
+Thank you for your interest in contributing to MJML for Java! This guide covers how to set up your development environment, run tests, and submit changes.
 
 ## Prerequisites
 
@@ -91,7 +91,7 @@ Each golden test:
 
 ## Project Structure
 
-mjml-java is a multi-module Maven project:
+MJML for Java is a multi-module Maven project:
 
 ```
 mjml-java-parent/                # Parent POM

@@ -46,7 +46,7 @@ String mjml = """
         <mj-section>
           <mj-column>
             <mj-text font-size="20px" color="#333333">
-              Welcome to mjml-java!
+              Welcome to MJML for Java!
             </mj-text>
             <mj-button href="https://example.com">
               Click Me

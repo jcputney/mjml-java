@@ -5,7 +5,7 @@ title: Package Overview
 
 # API Reference
 
-mjml-java exports five packages through its Java module `dev.jcputney.mjml`. This section documents the public API surface you interact with directly.
+MJML for Java exports five packages through its Java module `dev.jcputney.mjml`. This section documents the public API surface you interact with directly.
 
 ## Module Exports
 

@@ -1,4 +1,4 @@
-# Contributing to mjml-java
+# Contributing to MJML for Java
 
 Thanks for contributing.
 

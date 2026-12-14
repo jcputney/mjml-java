@@ -5,7 +5,7 @@ title: Security
 
 # Security
 
-mjml-java includes several security mechanisms to protect against common attack vectors when rendering untrusted MJML input. Core protections are enabled by default; optional hardening such as `contentSanitizer` must be configured explicitly for untrusted inner HTML.
+MJML for Java includes several security mechanisms to protect against common attack vectors when rendering untrusted MJML input. Core protections are enabled by default; optional hardening such as `contentSanitizer` must be configured explicitly for untrusted inner HTML.
 
 ## Input Size Limits
 
@@ -170,7 +170,7 @@ IncludeResolver safeHttpResolver = (path, context) -> {
 
 ## XXE Prevention
 
-mjml-java uses the built-in JDK XML parser (`javax.xml.parsers.DocumentBuilder`) for parsing MJML documents. The parser is configured with safe defaults that prevent XML External Entity (XXE) attacks. External entities and DTD processing are not enabled.
+MJML for Java uses the built-in JDK XML parser (`javax.xml.parsers.DocumentBuilder`) for parsing MJML documents. The parser is configured with safe defaults that prevent XML External Entity (XXE) attacks. External entities and DTD processing are not enabled.
 
 ## Include Depth Limits
 
@@ -193,7 +193,7 @@ The MJML preprocessor wraps content of certain tags (like `mj-text`, `mj-button`
 
 ## Content Sanitization
 
-By default, mjml-java passes through the inner HTML content of `<mj-text>`, `<mj-button>`, and `<mj-raw>` elements as-is, matching the official MJML behavior. This is safe when you control the MJML input, but **dangerous when rendering user-supplied content** -- an attacker could inject `<script>` tags or event handlers into the email body.
+By default, MJML for Java passes through the inner HTML content of `<mj-text>`, `<mj-button>`, and `<mj-raw>` elements as-is, matching the official MJML behavior. This is safe when you control the MJML input, but **dangerous when rendering user-supplied content** -- an attacker could inject `<script>` tags or event handlers into the email body.
 
 The `contentSanitizer` option lets you plug in an HTML sanitizer that is applied to inner content before rendering:
 
