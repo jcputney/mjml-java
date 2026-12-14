@@ -162,7 +162,8 @@ public class MjCarousel extends BodyComponent {
       String tbStyle = "border:"
         + tbBorder
         + ";border-radius:"
-        + tbBorderRadius
+        + (globalContext.getConfiguration().isMjml5Compatibility() ? escapeAttr(imgNode.getAttribute("tb-border-radius",
+          tbBorderRadius)) : tbBorderRadius)
         + (hidden ? ";display:none;" : ";display:inline-block;") + "overflow:hidden;width:"
         + (tbWidthInt > 0 ? tbWidthInt + "px" : tbWidth)
         + ";";

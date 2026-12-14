@@ -95,7 +95,7 @@ For high-throughput scenarios, the renderer works well behind a thread pool or r
 
 ## Are there known differences from the official MJML output?
 
-mjml-java aims for pixel-perfect compatibility with the official MJML v4 toolchain. The golden file tests compare normalized HTML against reference output from MJML 4.18.0.
+mjml-java aims for pixel-perfect compatibility with the official MJML v4 toolchain. The golden file tests compare normalized HTML against reference output from MJML 4.18.0. Selected MJML 5 rendering rules are available through `MjmlConfiguration.builder().mjml5Compatibility(true).build()`.
 
 Minor differences may exist in edge cases related to CSS inlining, since the official MJML library uses the `juice` npm package while mjml-java uses its own CSS inlining engine. These differences are tracked and minimized through the golden file test suite.
 

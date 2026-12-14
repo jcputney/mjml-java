@@ -3,7 +3,9 @@ package dev.jcputney.mjml.component.body;
 
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
+import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
+import java.util.Map;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.util.ColumnWidthCalculator;
@@ -19,7 +21,7 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
 
   @FunctionalInterface
   interface CellOpening {
-    String open(MjmlNode child, double width);
+    String open(MjmlNode child, double width, ColumnGutter gutter);
   }
 
   String renderSection(double width, CellOpening cell) {
@@ -29,7 +31,7 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
   }
 
   void renderGroup(HtmlBuilder html) {
-    render(html, context.getContainerWidth(), true, (child, width) -> "<td style=\"vertical-align:top;width:"
+    render(html, context.getContainerWidth(), true, (child, width, gutter) -> "<td style=\"vertical-align:top;width:"
       + CssUnitParser.formatInt(width) + "px;\" >");
   }
 
@@ -40,6 +42,11 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
     // Sections give automatic columns equal shares. Groups divide the remaining space.
     double[] widths = ColumnWidthCalculator.calculatePixelWidths(columns, width, !group);
     String[] specs = ColumnWidthCalculator.calculateWidthSpecs(columns);
+
+    MjmlNode section = group ? parent.getParent() : parent;
+    String gap = global.getConfiguration().isMjml5Compatibility() && section != null ? AttributeResolver.resolve(
+      section, "gutter", global, Map.of()) : null;
+    boolean rtl = gap != null && "rtl".equals(AttributeResolver.resolve(parent, "direction", global, Map.of()));
 
     // Adjacent cells share one conditional block. Flush it before any raw child.
     String pending = group ? "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" ><tr>" :
@@ -53,13 +60,15 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
           html.mso(pending);
           pending = "";
         }
-        renderChild(html, child, context);
+        renderChild(html, child, context, null);
       } else if (tags.contains(child.getTagName())) {
-        html.mso(pending + cell.open(child, widths[index]));
+        ColumnGutter gutter = "mj-column".equals(child.getTagName()) ? ColumnGutter.calculate(gap, specs[index], width,
+          columns.size(), index, rtl) : null;
+        html.mso(pending + cell.open(child, widths[index], gutter));
         pending = "</td>";
         RenderContext column = context.withColumnWidth(widths[index], specs[index])
           .withPosition(index, index == 0, index == columns.size() - 1);
-        renderChild(html, child, group ? column.withInsideGroup(true) : column);
+        renderChild(html, child, group ? column.withInsideGroup(true) : column, gutter);
         index++;
       }
     }
@@ -68,9 +77,14 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
     }
   }
 
-  private void renderChild(HtmlBuilder html, MjmlNode child, RenderContext childContext) {
+  private void renderChild(HtmlBuilder html, MjmlNode child, RenderContext childContext, ColumnGutter gutter) {
     if (registry.createComponent(child, global, childContext) instanceof BodyComponent body) {
-      html.rawVerbatim(body.render());
+      // Preserve render overrides registered for custom columns.
+      if (gutter != null && body.getClass() == MjColumn.class) {
+        html.rawVerbatim(((MjColumn) body).render(gutter));
+      } else {
+        html.rawVerbatim(body.render());
+      }
     }
   }
 }

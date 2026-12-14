@@ -267,7 +267,9 @@ public class MjSocialElement extends BodyComponent {
     var imgAttrs = new LinkedHashMap<String, String>();
     imgAttrs.put("alt", escapeAttr(alt));
     imgAttrs.put("src", escapeAttr(src));
-    imgAttrs.put("style", "border-radius:" + borderRadius + ";display:block;");
+    String border = globalContext.getConfiguration().isMjml5Compatibility() ? "border:" + escapeAttr(
+      getInheritedAttribute(parent, "border", "0")) + ";" : "";
+    imgAttrs.put("style", border + "border-radius:" + borderRadius + ";display:block;");
     imgAttrs.put("width", iconSizeNum);
     String imgAttrStr = attrs(imgAttrs);
 

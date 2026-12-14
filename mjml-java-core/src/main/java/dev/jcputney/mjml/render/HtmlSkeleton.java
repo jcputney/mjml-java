@@ -23,6 +23,27 @@ public final class HtmlSkeleton {
   private HtmlSkeleton() {
   }
 
+  private static void appendColumnRules(StringBuilder sb, GlobalContext ctx, MediaQuery[] queries,
+    String indent, String prefix) {
+    for (int i = 0; i < queries.length; i++) {
+      MediaQuery query = queries[i];
+      String width = sanitizeCssValue(query.widthValue()) + query.widthUnit();
+      sb.append(indent).append(prefix).append('.').append(sanitizeClassName(query.className()));
+      if (ctx.getConfiguration().isMjml5Compatibility()) {
+        sb.append(" { width:").append(width).append(" !important; max-width: ").append(width).append("; }\n");
+      } else {
+        sb.append(" {\n").append(indent).append("  width: ").append(width).append(" !important;\n");
+        sb.append(indent).append("  max-width: ").append(width).append(";\n").append(indent).append("}\n");
+        if (i < queries.length - 1) {
+          sb.append("\n");
+        }
+      }
+    }
+    ctx.styles().getGutterPaddings().forEach((name, padding) -> sb.append(indent).append(prefix).append('.').append(
+      sanitizeClassName(name))
+      .append(" { padding: ").append(padding.replaceAll("[^0-9px.% ]", "")).append(" !important; }\n"));
+  }
+
   /**
    * Assembles the full HTML document from the rendered body content.
    *
@@ -238,21 +259,7 @@ public final class HtmlSkeleton {
     sb.append("    @media only screen and (min-width:")
       .append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBreakpoint()))
       .append(") {\n");
-    for (int i = 0; i < queryArr.length; i++) {
-      MediaQuery query = queryArr[i];
-      String unit = query.widthUnit().isEmpty() ? "" : query.widthUnit();
-      String safeWidth = sanitizeCssValue(query.widthValue());
-      sb.append("      .").append(sanitizeClassName(query.className())).append(" {\n");
-      sb.append("        width: ").append(safeWidth).append(unit).append(" !important;\n");
-      sb.append("        max-width: ")
-        .append(safeWidth)
-        .append(unit)
-        .append(";\n");
-      sb.append("      }\n");
-      if (i < queryArr.length - 1) {
-        sb.append("\n");
-      }
-    }
+    appendColumnRules(sb, ctx, queryArr, "      ", "");
     sb.append("    }\n");
     sb.append("\n");
     sb.append("  </style>\n");
@@ -261,23 +268,7 @@ public final class HtmlSkeleton {
     sb.append("  <style media=\"screen and (min-width:")
       .append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBreakpoint()))
       .append(")\">\n");
-    for (int i = 0; i < queryArr.length; i++) {
-      MediaQuery query = queryArr[i];
-      String unit = query.widthUnit().isEmpty() ? "" : query.widthUnit();
-      String safeWidth = sanitizeCssValue(query.widthValue());
-      sb.append("    .moz-text-html .")
-        .append(sanitizeClassName(query.className()))
-        .append(" {\n");
-      sb.append("      width: ").append(safeWidth).append(unit).append(" !important;\n");
-      sb.append("      max-width: ")
-        .append(safeWidth)
-        .append(unit)
-        .append(";\n");
-      sb.append("    }\n");
-      if (i < queryArr.length - 1) {
-        sb.append("\n");
-      }
-    }
+    appendColumnRules(sb, ctx, queryArr, "    ", ".moz-text-html ");
     sb.append("\n");
     sb.append("  </style>\n");
   }

@@ -51,6 +51,13 @@ public class MjSection extends AbstractSectionComponent {
   public double getContentWidth() {
     double containerWidth = renderContext.getContainerWidth();
     CssBoxModel box = getBoxModel();
+    if (globalContext.getConfiguration().isMjml5Compatibility()) {
+      // MJML 5 uses the numeric part of percentage padding in its width calculation.
+      double[] padding = CssUnitParser.parseShorthand(getAttribute("padding", "0").replace("%", ""));
+      double left = CssUnitParser.parsePx(getAttribute("padding-left", "").replace("%", ""), padding[3]);
+      double right = CssUnitParser.parsePx(getAttribute("padding-right", "").replace("%", ""), padding[1]);
+      return containerWidth - left - right - box.borderLeftWidth() - box.borderRightWidth();
+    }
     return containerWidth - box.paddingLeft() - box.paddingRight() - box.borderLeftWidth() - box.borderRightWidth();
   }
 
@@ -242,13 +249,14 @@ public class MjSection extends AbstractSectionComponent {
       .renderSection(getContentWidth(), this::openColumnCell);
   }
 
-  private String openColumnCell(MjmlNode col, double width) {
+  private String openColumnCell(MjmlNode col, double width, ColumnGutter gutter) {
     String cssClass = col.getAttribute("css-class", "");
     String outlookClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
     String alignment = "mj-group".equals(col.getTagName()) ? "" : "vertical-align:" + escapeAttr(col.getAttribute(
       "vertical-align", "top")) + ";";
     return "<td class=\"" + escapeAttr(outlookClass) + "\" style=\"" + alignment
-      + "width:" + CssUnitParser.formatPxWidth(width) + "px;\" >";
+      + "width:" + CssUnitParser.formatPxWidth(width) + "px;"
+      + (gutter == null ? "" : "padding:" + gutter.outlookPadding() + ";") + "\" >";
   }
 
   @Override

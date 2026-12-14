@@ -177,10 +177,13 @@ public class MjHero extends BodyComponent {
 
     appendContentTd(html, backgroundUrl, backgroundColor, backgroundPosition, padding, verticalAlign, innerHeight);
 
+    int innerWidth = globalContext.getConfiguration().isMjml5Compatibility() ? containerWidth
+      - (int) resolveShorthandSide("padding", "padding-left", 3)
+      - (int) resolveShorthandSide("padding", "padding-right", 1) : containerWidth;
     // MSO inner table — style="" must be present
     html.mso(() -> {
       html.open("table", attrs("border", "0", "cellpadding", "0", "cellspacing", "0",
-        "style", "width:" + containerWidth + "px;", "width", String.valueOf(containerWidth)) + " ");
+        "style", "width:" + innerWidth + "px;", "width", String.valueOf(innerWidth)) + " ");
       html.open("tr");
       html.open("td", attrs("style", ""));
     });
@@ -233,6 +236,10 @@ public class MjHero extends BodyComponent {
     }
     addIfPresent(tdStyles, "border-radius");
     tdStyles.put("padding", padding);
+    if (globalContext.getConfiguration().isMjml5Compatibility()) {
+      addIfPresent(tdStyles, "padding-left");
+      addIfPresent(tdStyles, "padding-right");
+    }
     tdStyles.put("vertical-align", verticalAlign);
     if (innerHeight > 0) {
       tdStyles.put("height", innerHeight + "px");
