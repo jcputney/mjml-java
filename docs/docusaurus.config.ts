@@ -3,7 +3,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 
 const config: Config = {
-  title: 'mjml-java',
+  title: 'MJML for Java',
   tagline: 'Pure Java MJML-to-HTML renderer',
   favicon: 'img/favicon.ico',
 
@@ -44,7 +44,7 @@ const config: Config = {
 
   themeConfig: {
     navbar: {
-      title: 'mjml-java',
+      title: 'MJML for Java',
       items: [
         {
           type: 'docSidebar',
@@ -121,7 +121,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright ${new Date().getFullYear()} mjml-java contributors. Built with Docusaurus.`,
+      copyright: `Copyright ${new Date().getFullYear()} MJML for Java contributors. Java is a registered trademark of Oracle and/or its affiliates.`,
     },
     prism: {
       theme: prismThemes.github,

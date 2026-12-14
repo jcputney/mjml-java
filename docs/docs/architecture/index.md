@@ -5,7 +5,7 @@ title: Architecture Overview
 
 # Architecture Overview
 
-mjml-java is a pure Java MJML-to-HTML renderer. The core module has **zero runtime dependencies** beyond the JDK itself. It targets Java 17+ and ships as a multi-module Maven project with full JPMS (Java Platform Module System) support in the core module.
+MJML for Java is a pure Java MJML-to-HTML renderer. The core module has **zero runtime dependencies** beyond the JDK itself. It targets Java 17+ and ships as a multi-module Maven project with full JPMS (Java Platform Module System) support in the core module.
 
 ## Design Principles
 

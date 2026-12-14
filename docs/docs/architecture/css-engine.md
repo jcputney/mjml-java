@@ -5,7 +5,7 @@ title: CSS Inlining Engine
 
 # CSS Inlining Engine
 
-mjml-java includes a standalone CSS inlining engine that matches CSS rules to HTML elements and merges styles into inline `style` attributes. This page covers its design, the custom HTML parser, selector matching, specificity handling, and the rebuild strategy.
+MJML for Java includes a standalone CSS inlining engine that matches CSS rules to HTML elements and merges styles into inline `style` attributes. This page covers its design, the custom HTML parser, selector matching, specificity handling, and the rebuild strategy.
 
 ## Why a Custom HTML Parser?
 
@@ -23,7 +23,7 @@ Email HTML frequently contains **MSO conditional comments** for Outlook compatib
 
 These constructs break standard XML and HTML parsers. The JDK's `javax.xml` parser rejects them as malformed. Full HTML5 parsers (like jsoup) are external dependencies.
 
-mjml-java solves this with `HtmlDocumentParser`, a lightweight tokenizer purpose-built for the well-structured HTML that the MJML renderer produces. It skips comments (including MSO conditionals), DOCTYPE declarations, CDATA sections, and processing instructions, building a minimal element tree suitable for CSS selector matching.
+MJML for Java solves this with `HtmlDocumentParser`, a lightweight tokenizer purpose-built for the well-structured HTML that the MJML renderer produces. It skips comments (including MSO conditionals), DOCTYPE declarations, CDATA sections, and processing instructions, building a minimal element tree suitable for CSS selector matching.
 
 ## Architecture
 

@@ -38,7 +38,7 @@ public class EmailExample {
                           Welcome!
                         </mj-text>
                         <mj-text>
-                          This email was rendered with mjml-java.
+                          This email was rendered with MJML for Java.
                         </mj-text>
                       </mj-column>
                     </mj-section>

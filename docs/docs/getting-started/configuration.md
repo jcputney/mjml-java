@@ -7,7 +7,7 @@ title: Configuration
 
 ## Overview
 
-`MjmlConfiguration` controls how mjml-java renders MJML templates. It is created through a builder pattern and is immutable once built.
+`MjmlConfiguration` controls how MJML for Java renders MJML templates. It is created through a builder pattern and is immutable once built.
 
 ```java
 MjmlConfiguration config = MjmlConfiguration.builder()
@@ -46,7 +46,7 @@ When using the one-argument `MjmlRenderer.render(String)` method, the default co
 
 ## Include Resolution
 
-The `includeResolver` option lets you handle `<mj-include>` elements in your templates. mjml-java ships with `FileSystemIncludeResolver` for loading includes from the file system:
+The `includeResolver` option lets you handle `<mj-include>` elements in your templates. MJML for Java ships with `FileSystemIncludeResolver` for loading includes from the file system:
 
 ```java
 MjmlConfiguration config = MjmlConfiguration.builder()

@@ -1,8 +1,8 @@
-# mjml-java
+# MJML for Java
 
 **Pure Java MJML-to-HTML renderer with zero external dependencies.**
 
-mjml-java is a complete Java implementation of the [MJML v4](https://mjml.io/) email framework. It converts MJML markup into responsive, email-client-compatible HTML without requiring Node.js, a JavaScript runtime, or any external dependencies beyond the JDK standard library. The library implements all 31 standard MJML components and includes a built-in CSS inlining engine.
+MJML for Java is a complete Java implementation of the [MJML v4](https://mjml.io/) email framework. It converts MJML markup into responsive, email-client-compatible HTML without requiring Node.js, a JavaScript runtime, or any external dependencies beyond the JDK standard library. The library implements all 31 standard MJML components and includes a built-in CSS inlining engine.
 
 ## Quick Links
 
@@ -59,7 +59,7 @@ String mjml = """
       <mj-body>
         <mj-section>
           <mj-column>
-            <mj-text>Hello from mjml-java!</mj-text>
+            <mj-text>Hello from MJML for Java!</mj-text>
           </mj-column>
         </mj-section>
       </mj-body>

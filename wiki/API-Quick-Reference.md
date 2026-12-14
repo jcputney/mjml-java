@@ -1,6 +1,6 @@
 # API Quick Reference
 
-Single-page reference for all public API methods in mjml-java.
+Single-page reference for all public API methods in MJML for Java.
 
 ## MjmlRenderer
 

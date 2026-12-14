@@ -5,7 +5,7 @@ title: Include System
 
 # Include System
 
-mjml-java supports `mj-include` for splitting MJML templates across multiple files. The include system resolves external content during rendering, letting you reuse headers, footers, styles, and other template fragments.
+MJML for Java supports `mj-include` for splitting MJML templates across multiple files. The include system resolves external content during rendering, letting you reuse headers, footers, styles, and other template fragments.
 
 ## Basic Usage
 
@@ -51,7 +51,7 @@ The included file can be a full MJML document or a fragment:
 </mj-section>
 ```
 
-If the included file is a full `<mjml>` document, mjml-java extracts the appropriate section: head children are used when the include is inside `mj-head`, and body children are used otherwise.
+If the included file is a full `<mjml>` document, MJML for Java extracts the appropriate section: head children are used when the include is inside `mj-head`, and body children are used otherwise.
 
 ### HTML Includes
 
