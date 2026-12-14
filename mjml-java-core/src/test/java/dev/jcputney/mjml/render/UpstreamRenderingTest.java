@@ -82,6 +82,62 @@ class UpstreamRenderingTest {
     assertTrue(html.contains("origin=\"0.5, 0\" position=\"0.5, 0\" src=\"bg.png\""));
   }
 
+  @Test
+  void singleVerticalPositionLeavesHorizontalAxisCentered() {
+    String html = body(
+      "<mj-section background-url='bg.png' background-position='top' background-position-y='bottom'><mj-column/></mj-section>");
+    assertTrue(html.contains("background-position:center bottom;"));
+  }
+
+  @Test
+  void wrapperGapAppliesToBackgroundSectionsAfterFirst() {
+    String section = "<mj-section background-url='bg.png'><mj-column/></mj-section>";
+    String html = body("<mj-wrapper gap='17px'>" + section + section + "</mj-wrapper>");
+    assertEquals(1, html.split("max-width:600px;margin-top:17px;", -1).length - 1);
+    assertEquals(1, html.split("width:600px;padding-top:17px;", -1).length - 1);
+  }
+
+  @Test
+  void imageKeepsShorthandBorderOnOppositeSide() {
+    String html = column("<mj-image src='x' padding='0' border='10px solid red' border-left='20px solid blue'/>");
+    assertTrue(html.contains("width=\"570\" height=\"auto\""));
+  }
+
+  @Test
+  void heroImageUsesPaddedWidth() {
+    String html = body("<mj-hero padding='0 50px'><mj-image src='x' padding='0'/></mj-hero>");
+    assertTrue(html.contains("width=\"500\" height=\"auto\""));
+  }
+
+  @Test
+  void onlyOmittedSocialFontInheritsParent() {
+    String social =
+      "<mj-social font-family='Roboto'><mj-social-element name='facebook' font-family=''>Follow</mj-social-element></mj-social>";
+    String cleared = column(social);
+    assertTrue(cleared.contains("font-family:;"));
+    assertFalse(cleared.contains("Roboto"));
+    assertFalse(cleared.contains("fonts.googleapis.com"));
+    String inherited = column(social.replace(" font-family=''", ""));
+    assertTrue(inherited.contains("font-family:Roboto;"));
+    assertTrue(inherited.contains("fonts.googleapis.com/css?family=Roboto"));
+    String overridden = column(social.replace("font-family=''", "font-family='Arial'"));
+    assertTrue(overridden.contains("font-family:Arial;"));
+    assertFalse(overridden.contains("fonts.googleapis.com/css?family=Roboto"));
+  }
+
+  @Test
+  void backgroundSectionsRetainOuterClassesAndFullWidthGap() {
+    String section = "<mj-section css-class='probe' background-url='bg.png'><mj-column/></mj-section>";
+    String full = section.replace("<mj-section ", "<mj-section full-width='full-width' ");
+    String html = body("<mj-wrapper gap='17px'>" + section + full + "</mj-wrapper>");
+    assertTrue(html.contains("<div class=\"probe\" style=\"background:"));
+    assertTrue(html.contains("<table align=\"center\" class=\"probe\" background=\"bg.png\""));
+    assertEquals(1, html.split("max-width:600px;margin-top:17px;", -1).length - 1);
+    assertEquals(1, html.split("width:600px;padding-top:17px;", -1).length - 1);
+    assertEquals(2, html.split("<td class=\"probe-outlook\" width=", -1).length - 1);
+    assertEquals(1, byClass(body(section), "probe").size());
+  }
+
   private List<HtmlElement> byClass(String html, String name) {
     return HtmlDocumentParser.parse(html).allDescendants().stream()
       .filter(el -> el.getClassNames().contains(name)).toList();

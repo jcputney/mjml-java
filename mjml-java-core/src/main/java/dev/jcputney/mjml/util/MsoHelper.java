@@ -53,6 +53,11 @@ public final class MsoHelper {
    * @return the MSO table opening markup (without conditional comments)
    */
   public static String msoTableOpening(int width, String cssClass, String bgColor, String tdStyle) {
+    return msoTableOpening(width, cssClass, bgColor, tdStyle, "");
+  }
+
+  /** Opens a section table with an optional escaped wrapper gap. */
+  public static String msoTableOpening(int width, String cssClass, String bgColor, String tdStyle, String gap) {
     StringBuilder sb = new StringBuilder();
     // MJML appends "-outlook" suffix to css-class on MSO tables
     String msoClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
@@ -60,7 +65,9 @@ public final class MsoHelper {
       .append(msoClass)
       .append("\" role=\"presentation\" style=\"width:")
       .append(width)
-      .append("px;\" width=\"")
+      .append("px;")
+      .append(gap.isEmpty() ? "" : "padding-top:" + gap + ";")
+      .append("\" width=\"")
       .append(width)
       .append("\" ");
     if (bgColor != null && !bgColor.isEmpty()) {

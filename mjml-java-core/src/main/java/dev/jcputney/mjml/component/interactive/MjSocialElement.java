@@ -339,10 +339,11 @@ public class MjSocialElement extends BodyComponent {
       "color", getInheritedAttribute(parent, "color", "#000"),
       "font-size", getInheritedAttribute(parent, "font-size", "13px"),
       "font-weight", getInheritedAttribute(parent, "font-weight", ""),
-      "font-style", getInheritedAttribute(parent, "font-style", ""),
-      "font-family", getInheritedAttribute(parent, "font-family", "Ubuntu, Helvetica, Arial, sans-serif"),
-      "line-height", getInheritedAttribute(parent, "line-height", "1"),
-      "text-decoration", getInheritedAttribute(parent, "text-decoration", "none")));
+      "font-style", getInheritedAttribute(parent, "font-style", "")))
+      // Upstream preserves an explicitly empty declaration, which buildStyle omits.
+      + "font-family:" + getInheritedAttribute(parent, "font-family", "Ubuntu, Helvetica, Arial, sans-serif") + ";"
+      + buildStyle(orderedMap("line-height", getInheritedAttribute(parent, "line-height", "1"),
+        "text-decoration", getInheritedAttribute(parent, "text-decoration", "none")));
 
     html.wrap("td", attrs("style", textTdStyle), () -> {
       if (hasHref) {
@@ -392,7 +393,8 @@ public class MjSocialElement extends BodyComponent {
   private String getInheritedAttribute(MjSocial parent, String attrName, String defaultValue) {
     // Check if explicitly set on this element
     String value = node.getAttribute(attrName);
-    if (value != null && !value.isEmpty()) {
+    // Both upstream renderers treat an explicit empty font as clearing inheritance.
+    if (value != null && (!value.isEmpty() || "font-family".equals(attrName))) {
       return value;
     }
     // Fall back to parent's attribute

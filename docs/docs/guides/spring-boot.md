@@ -34,6 +34,16 @@ When `mjml-java-spring` is on the classpath, the following beans are auto-config
 
 All beans use `@ConditionalOnMissingBean`, so you can override any of them by defining your own bean of the same type.
 
+## Rendering version
+
+With MJML for Java 2.x and Spring Boot, set `spring.mjml.version=V4`
+to select MJML 4 on the auto-configured `MjmlConfiguration` bean. Inject `MjmlService`
+and call `service.render(template)`, or inject the configuration and pass it to
+`MjmlRenderer.render(template, config)`. The one-argument static call
+`MjmlRenderer.render(template)` always uses library defaults. If you provide your
+own `MjmlConfiguration` bean, set `.mjmlVersion(MjmlVersion.V4)` on its builder
+because Spring skips the auto-configured bean.
+
 ## Configuration Properties
 
 Configure the renderer via `application.properties` or `application.yml`:

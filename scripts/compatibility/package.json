@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node run.mjs && node matrix.mjs && node parser.mjs && node baseline.mjs && node visual.mjs"
+    "check": "node --test shared.test.mjs && node run.mjs && node matrix.mjs && node parser.mjs && node baseline.mjs && node visual.mjs"
   },
   "dependencies": {
     "js-beautify": "1.15.4",

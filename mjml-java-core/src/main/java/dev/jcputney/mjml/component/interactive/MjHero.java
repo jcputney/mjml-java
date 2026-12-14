@@ -172,9 +172,10 @@ public class MjHero extends BodyComponent {
 
     appendContentTd(html, backgroundUrl, backgroundColor, backgroundPosition, padding, verticalAlign, innerHeight);
 
-    int innerWidth = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? containerWidth
+    int childWidth = containerWidth
       - (int) resolveShorthandSide("padding", "padding-left", 3)
-      - (int) resolveShorthandSide("padding", "padding-right", 1) : containerWidth;
+      - (int) resolveShorthandSide("padding", "padding-right", 1);
+    int innerWidth = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? childWidth : containerWidth;
     // MSO inner table — style="" must be present
     html.mso(() -> {
       html.open("table", attrs("border", "0", "cellpadding", "0", "cellspacing", "0",
@@ -183,7 +184,7 @@ public class MjHero extends BodyComponent {
       html.open("td", attrs("style", innerCellStyle()));
     });
 
-    appendHeroContent(html);
+    appendHeroContent(html, renderContext.withWidth(childWidth));
 
     html.raw(MsoHelper.msoConditionalTableClosing());
 
@@ -245,7 +246,7 @@ public class MjHero extends BodyComponent {
     html.open("td", attrs(tdAttrMap, "height"));
   }
 
-  private void appendHeroContent(HtmlBuilder html) {
+  private void appendHeroContent(HtmlBuilder html, RenderContext childContext) {
     var styles = orderedMap("background-color", getAttribute("inner-background-color"), "margin", "0px auto");
     if (globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
       for (String key : new String[] {"padding", "padding-top", "padding-left", "padding-right", "padding-bottom"}) {
@@ -263,7 +264,7 @@ public class MjHero extends BodyComponent {
             () -> html.wrap("td", attrs("style", ""),
               () -> html.wrap("table", tableAttrs,
                 () -> html.wrap("tbody",
-                  () -> html.rawVerbatim(renderChildrenAsRows()))))))));
+                  () -> html.rawVerbatim(renderChildrenAsRows(childContext)))))))));
   }
 
   private String innerCellStyle() {
@@ -276,11 +277,11 @@ public class MjHero extends BodyComponent {
       "padding-bottom", getAttribute("inner-padding-bottom")));
   }
 
-  private String renderChildrenAsRows() {
+  private String renderChildrenAsRows(RenderContext childContext) {
     HtmlBuilder html = new HtmlBuilder();
     for (MjmlNode child : node.getChildren()) {
       if (child.getTagName().startsWith("#")
-        || !(registry.createComponent(child, globalContext, renderContext) instanceof BodyComponent component)) {
+        || !(registry.createComponent(child, globalContext, childContext) instanceof BodyComponent component)) {
         continue;
       }
       if ("mj-raw".equals(child.getTagName())) {

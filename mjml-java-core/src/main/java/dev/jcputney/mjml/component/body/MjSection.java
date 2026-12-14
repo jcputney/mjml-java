@@ -112,11 +112,9 @@ public class MjSection extends AbstractSectionComponent {
 
     HtmlBuilder html = new HtmlBuilder();
     String style = "margin:0px auto;max-width:" + wrapperInnerWidth + "px;";
-    if (!renderContext.isFirst() && node.getParent() != null) {
-      String gap = AttributeResolver.resolve(node.getParent(), "gap", globalContext, Map.of());
-      if (gap != null && !gap.isEmpty()) {
-        style += "margin-top:" + escapeAttr(gap) + ";";
-      }
+    String gap = wrapperGap();
+    if (!gap.isEmpty()) {
+      style += "margin-top:" + escapeAttr(gap) + ";";
     }
     html.wrap("div", attrs("class", escapeAttr(getCssClass()), "style", style),
       () -> html.wrap("table", tableAttrs,
@@ -159,12 +157,12 @@ public class MjSection extends AbstractSectionComponent {
     String outerStyle = hasBackgroundUrl() ? buildBgImageTableStyle() : backgroundStyles + "width:100%;";
 
     var outerTableMap = new LinkedHashMap<>(HtmlBuilder.PRESENTATION_TABLE_ATTRS);
-    outerTableMap.put("align", "center");
+    String leading = attrs("align", "center", "class", escapeAttr(getCssClass()));
     if (hasBackgroundUrl()) {
       outerTableMap.put("background", escapeAttr(getAttribute("background-url", "")));
     }
     outerTableMap.put("style", outerStyle);
-    return attrs(outerTableMap);
+    return leading + attrs(outerTableMap);
   }
 
   /**
@@ -188,7 +186,7 @@ public class MjSection extends AbstractSectionComponent {
       }
       html.rawVerbatim(MsoHelper.msoTableOpening(
         containerWidth, escapeAttr(getCssClass()),
-        hasBg ? escapeAttr(bgColor) : null, MsoHelper.MSO_TD_STYLE));
+        hasBg ? escapeAttr(bgColor) : null, MsoHelper.MSO_TD_STYLE, escapeAttr(wrapperGap())));
     });
 
     // Inner content table
@@ -202,7 +200,12 @@ public class MjSection extends AbstractSectionComponent {
           () -> html.wrap("td", attrs("style", buildInnerTdStyle()),
             () -> html.rawVerbatim(renderColumnChildren())))));
 
-    html.wrap("div", attrs("style", "margin:0px auto;max-width:" + containerWidth + "px;"), () -> {
+    String style = "margin:0px auto;max-width:" + containerWidth + "px;";
+    String gap = wrapperGap();
+    if (!gap.isEmpty()) {
+      style += "margin-top:" + escapeAttr(gap) + ";";
+    }
+    html.wrap("div", attrs("style", style), () -> {
       if (hasBgUrl) {
         html.wrap("div", attrs("style", "line-height:0;font-size:0;"), innerTable);
       } else {

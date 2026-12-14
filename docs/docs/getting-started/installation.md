@@ -11,6 +11,13 @@ MJML for Java is a pure Java MJML-to-HTML renderer with **zero external dependen
 
 MJML for Java 1.x renders MJML 4. Version 2.x defaults to MJML 5 and adds a [configuration option](./configuration.md#choosing-a-rendering-version) for MJML 4. The dependency examples below track the published release.
 
+The version selector requires 2.x. If the installation examples still show 1.x,
+check out the 2.x source and run `mvn install` from the repository root with JDK 17
+or later. Use the project version from the root `pom.xml` (currently `2.0.0-SNAPSHOT`)
+for `mjml-java-core` and any `mjml-java-resolvers`, `mjml-java-spring` or
+`mjml-java-bom` dependencies. Gradle users building against this local version
+also need `mavenLocal()` in their repositories.
+
 ## Modules
 
 MJML for Java is a multi-module project. Most users only need the core module:

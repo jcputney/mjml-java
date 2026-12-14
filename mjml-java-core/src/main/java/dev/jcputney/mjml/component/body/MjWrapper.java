@@ -190,7 +190,9 @@ public class MjWrapper extends AbstractSectionComponent {
         continue;
       }
 
-      String cell = "<tr><td class=\"\" width=\"" + containerWidth + "px\" >";
+      String cssClass = body.getAttribute("css-class", "");
+      String outlookClass = cssClass.isBlank() ? "" : cssClass.trim().replaceAll("\\s+", "-outlook ") + "-outlook";
+      String cell = "<tr><td class=\"" + escapeAttr(outlookClass) + "\" width=\"" + containerWidth + "px\" >";
       if (body instanceof MjSection section && !section.hasBackgroundUrl()) {
         html.mso(pending + cell + MsoHelper.wrapperSectionTable(innerWidth, i == 0 ? "" : gap));
         html.rawVerbatim(body.render());

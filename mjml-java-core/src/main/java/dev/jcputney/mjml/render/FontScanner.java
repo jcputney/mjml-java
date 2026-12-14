@@ -57,7 +57,7 @@ final class FontScanner {
         && node.getAttribute("font-family") == null) || "mj-social".equals(tagName)) {
         fontFamily = null;
       } else if ("mj-social-element".equals(tagName)) {
-        if (node.getInnerHtml().isBlank()) {
+        if (node.getInnerHtml().isBlank() || "".equals(node.getAttribute("font-family"))) {
           fontFamily = null;
         } else if (node.getAttribute("font-family") == null && node.getParent() != null) {
           String parent = AttributeResolver.resolve(node.getParent(), "font-family", globalContext, Map.of());

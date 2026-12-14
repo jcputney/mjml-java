@@ -30,15 +30,9 @@ public record CssBoxModel(
    */
   public static CssBoxModel fromAttributes(String padding, String border, String borderLeft, String borderRight) {
     double[] pad = CssUnitParser.parseShorthand(padding);
-    double blw = parseBorderWidth(borderLeft);
-    double brw = parseBorderWidth(borderRight);
-
-    // If individual borders weren't specified, try the shorthand border
-    if (blw == 0 && brw == 0 && border != null && !border.isEmpty() && !"none".equals(border)) {
-      double bw = parseBorderWidth(border);
-      blw = bw;
-      brw = bw;
-    }
+    // An explicit zero or none overrides the shorthand for that side only.
+    double blw = parseBorderWidth(borderLeft == null || borderLeft.isBlank() ? border : borderLeft);
+    double brw = parseBorderWidth(borderRight == null || borderRight.isBlank() ? border : borderRight);
 
     return new CssBoxModel(pad[0], pad[1], pad[2], pad[3], blw, brw);
   }

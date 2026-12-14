@@ -12,11 +12,13 @@ import dev.jcputney.mjml.MjmlVersion;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
+import org.junit.jupiter.api.Test;
 
 /**
  * Golden file test infrastructure. For each .mjml file in src/test/resources/golden/, renders the
@@ -88,7 +90,7 @@ class GoldenFileTest {
       return normalized;
     }
     return STYLES.matcher(normalized).replaceAll(match -> Matcher.quoteReplacement(
-      match.group().replaceAll("\\s*([{}:;,>+!~])\\s*", "$1"))).replace('\n', ' ');
+      match.group().replaceAll("\\s*([{};,>+!~])\\s*", "$1").replaceAll(":\\s+", ":"))).replace('\n', ' ');
   }
 
   private void runGoldenTest(Path mjmlPath) throws IOException {
@@ -144,7 +146,7 @@ class GoldenFileTest {
    * quoting, and replaces dynamic IDs with placeholders.
    */
   private String normalizeHtml(String html) {
-    return html.replaceAll("\\r\\n", "\n")
+    String normalized = html.replaceAll("\\r\\n", "\n")
       .replaceAll("\\r", "\n")
       .replaceAll("[ \\t]+", " ")
       .replaceAll(" *\\n *", "\n")
@@ -153,19 +155,27 @@ class GoldenFileTest {
       .replaceAll(">\\s+<", "><")
       // Normalize tag spacing
       .replaceAll("\\s+>", ">")
-      // Normalize dynamic IDs: hex (MJML golden) or deterministic (our output)
-      .replaceAll("id=\"[0-9a-f]{6,20}\"", "id=\"DYNAMIC_ID\"")
-      .replaceAll("id=\"(?:carousel|navbar)-\\d+\"", "id=\"DYNAMIC_ID\"")
-      .replaceAll("for=\"[0-9a-f]{6,20}\"", "for=\"DYNAMIC_ID\"")
-      .replaceAll("for=\"(?:carousel|navbar)-\\d+\"", "for=\"DYNAMIC_ID\"")
-      // Normalize dynamic hex IDs embedded in carousel/navbar identifiers.
-      // These appear in class names, CSS selectors, name/id attributes, etc.
-      // Match hex strings (6-20 chars) that appear after a dash and before a dash or
-      // word boundary, in contexts like mj-carousel-HEXID-radio, mj-carousel-radio-HEXID, etc.
-      .replaceAll("(?<=-)[0-9a-f]{6,20}(?=-|\"| |\\.|\\{|\\+|:|\\)|\\n|$)", "HEXID")
-      // Normalize deterministic IDs in similar embedded contexts
-      .replaceAll("(?<=-)(?:carousel|navbar)-\\d+(?=-|\"| |\\.|\\{|\\+|:|\\)|\\n|$)", "HEXID")
       .trim();
+    var ids = new HashMap<String, String>();
+    return GENERATED_ID.matcher(normalized).replaceAll(match -> ids.computeIfAbsent(match.group(), key -> "ID" + ids
+      .size()));
+  }
+
+  private static final Pattern GENERATED_ID = Pattern.compile(
+    "(?<=(?:id|for)=\")(?:[0-9a-f]{16}|navbar-\\d+)(?=\")"
+      + "|(?<=mj-carousel-(?:radio-)?)(?:[0-9a-f]{16}|carousel-\\d+)(?=[-\" .{+:)\\n]|$)");
+
+  @Test
+  void normalizationPreservesInteractiveRelationships() {
+    String paired = "<input id=\"navbar-1\"><label for=\"navbar-1\">";
+    assertFalse(normalizeHtml(paired).equals(normalizeHtml(paired.replace("for=\"navbar-1", "for=\"navbar-2"))));
+  }
+
+  @Test
+  void normalizationPreservesDescendantPseudoSelectors() {
+    String css = "<style>.mj-carousel-thumbnail:hover { color: red; }</style>";
+    assertFalse(normalizeOfficial(css, MjmlConfiguration.defaults()).equals(
+      normalizeOfficial(css.replace(":hover", " :hover"), MjmlConfiguration.defaults())));
   }
 
   private String findFirstDifference(String expected, String actual) {

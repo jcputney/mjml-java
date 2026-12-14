@@ -3,6 +3,7 @@ package dev.jcputney.mjml.component.body;
 
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
+import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -100,12 +101,22 @@ public abstract class AbstractSectionComponent extends BodyComponent {
    */
   protected String buildBgImageDivStyle() {
     String bgPosition = resolveBackgroundPosition();
-    return buildStyle(BackgroundCssHelper.buildBgImageDivStyleMap(
+    var styles = BackgroundCssHelper.buildBgImageDivStyleMap(
       buildBackgroundCss(),
       bgPosition,
       getAttribute("background-repeat", "repeat"),
       getAttribute("background-size", "auto"),
-      (int) renderContext.getContainerWidth()));
+      (int) renderContext.getContainerWidth());
+    styles.put("margin-top", escapeAttr(wrapperGap()));
+    return buildStyle(styles);
+  }
+
+  protected String wrapperGap() {
+    if (!renderContext.isInsideWrapper() || renderContext.isFirst() || node.getParent() == null) {
+      return "";
+    }
+    String gap = AttributeResolver.resolve(node.getParent(), "gap", globalContext, Map.of());
+    return gap == null ? "" : gap;
   }
 
   /**
@@ -222,7 +233,7 @@ public abstract class AbstractSectionComponent extends BodyComponent {
         containerWidth,
         escapeAttr(getCssClass()),
         hasBg ? escapeAttr(bgColor) : null,
-        MsoHelper.MSO_TD_STYLE));
+        MsoHelper.MSO_TD_STYLE, escapeAttr(wrapperGap())));
       if (hasBgUrl) {
         html.rawVerbatim(vmlRect);
       }
@@ -240,7 +251,7 @@ public abstract class AbstractSectionComponent extends BodyComponent {
       bgTableMap.put("background", escapeAttr(bgUrl));
       bgTableMap.put("style", buildBgImageTableStyle());
 
-      html.wrap("div", attrs("style", buildBgImageDivStyle()),
+      html.wrap("div", attrIf("class", escapeAttr(outerDivClass)) + attrs("style", buildBgImageDivStyle()),
         () -> html.wrap("div", attrs("style", "line-height:0;font-size:0;"),
           () -> html.wrap("table", attrs(bgTableMap), tableBody)));
       html.mso("</v:textbox></v:rect>" + MsoHelper.msoTableClosing());

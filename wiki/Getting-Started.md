@@ -4,6 +4,13 @@ MJML for Java 1.x uses MJML 4. Version 2.x defaults to MJML 5. To use MJML 4 in 
 
 ## Installation
 
+The version selector requires 2.x. If the installation examples still show 1.x,
+check out the 2.x source and run `mvn install` from the repository root with JDK 17
+or later. Use the project version from the root `pom.xml` (currently `2.0.0-SNAPSHOT`)
+for `mjml-java-core` and any `mjml-java-resolvers`, `mjml-java-spring` or
+`mjml-java-bom` dependencies. Gradle users building against this local version
+also need `mavenLocal()` in their repositories.
+
 ### Maven
 
 ```xml
