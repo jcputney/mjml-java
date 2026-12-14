@@ -254,9 +254,12 @@ public class MjSocialElement extends BodyComponent {
     var iconTableMap = new LinkedHashMap<>(HtmlBuilder.PRESENTATION_TABLE_ATTRS);
     iconTableMap.put("style", innerTableStyle);
 
-    String iconHeight = getExplicitAttribute(parent, "icon-height");
+    String iconHeight = getAttribute("icon-height", "");
+    if (iconHeight.isEmpty() && parent != null) {
+      iconHeight = parent.getAttribute("icon-height", "");
+    }
     String iconTdStyle = (iconPadding != null && !iconPadding.isEmpty() ? "padding:" + iconPadding + ";" : "")
-      + "font-size:0;height:" + (iconHeight == null ? iconSize : escapeAttr(iconHeight)) + ";vertical-align:"
+      + "font-size:0;height:" + (iconHeight.isEmpty() ? iconSize : escapeAttr(iconHeight)) + ";vertical-align:"
       + verticalAlign + ";width:" + iconSize + ";";
 
     var imgAttrs = new LinkedHashMap<String, String>();

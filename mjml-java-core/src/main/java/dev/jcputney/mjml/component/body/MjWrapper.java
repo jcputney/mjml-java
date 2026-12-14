@@ -192,7 +192,8 @@ public class MjWrapper extends AbstractSectionComponent {
       }
 
       if (!isLast) {
-        html.raw(MsoHelper.msoWrapperTransition(containerWidth, innerWidth, gap));
+        boolean nextIsSection = "mj-section".equals(sectionChildren.get(i + 1).getTagName());
+        html.raw(MsoHelper.msoWrapperTransition(containerWidth, innerWidth, nextIsSection ? gap : ""));
       } else {
         html.mso("</td></tr></table></td></tr></table>");
       }

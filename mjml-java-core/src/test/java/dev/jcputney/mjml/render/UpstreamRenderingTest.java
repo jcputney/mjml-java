@@ -223,4 +223,47 @@ class UpstreamRenderingTest {
     assertTrue(sections.get(2).getStyle().contains("margin-top:20px;"));
     assertEquals(2, html.split("padding-top:20px;", -1).length - 1);
   }
+
+  @Test
+  void wrapperGapOnlyPrecedesSections() {
+    String section = "<mj-section><mj-column/></mj-section>";
+    for (String middle : List.of("<mj-raw>raw</mj-raw>", "<mj-hero><mj-text>hero</mj-text></mj-hero>")) {
+      String html = body("<mj-wrapper gap='20px'>" + section + middle + section + "</mj-wrapper>");
+      assertEquals(1, html.split("padding-top:20px;", -1).length - 1, middle);
+      assertEquals(1, html.split("margin-top:20px;", -1).length - 1, middle);
+    }
+  }
+
+  @Test
+  void socialIconHeightResolvesClassesOnParentAndChild() {
+    String head = "<mj-head><mj-attributes><mj-class name='tall' icon-height='40px'/></mj-attributes></mj-head>";
+    for (String mode : List.of("horizontal", "vertical")) {
+      for (boolean onParent : List.of(true, false)) {
+        String attr = " mj-class='tall'";
+        String social = "<mj-social mode='" + mode + "' icon-size='20px'" + (onParent ? attr : "") + ">"
+          + "<mj-social-element name='facebook'" + (onParent ? "" : attr) + ">Icon</mj-social-element></mj-social>";
+        String html = MjmlRenderer.render("<mjml>" + head + "<mj-body><mj-section><mj-column>" + social
+          + "</mj-column></mj-section></mj-body></mjml>").html();
+        assertTrue(html.contains("height:40px;vertical-align:middle;width:20px;"), social);
+      }
+    }
+  }
+
+  @Test
+  void accordionOnlyInlineChildFontsOverrideInheritedFonts() {
+    String html = MjmlRenderer.render("""
+      <mjml>
+        <mj-head><mj-attributes><mj-class name="child" font-family="Courier"/></mj-attributes></mj-head>
+        <mj-body><mj-section><mj-column>
+          <mj-accordion font-family="Arial"><mj-accordion-element>
+            <mj-accordion-title mj-class="child" css-class="probe">Title</mj-accordion-title>
+            <mj-accordion-text mj-class="child" css-class="probe">Text</mj-accordion-text>
+          </mj-accordion-element></mj-accordion>
+        </mj-column></mj-section></mj-body>
+      </mjml>
+      """).html();
+    var cells = byClass(html, "probe");
+    assertEquals(2, cells.size());
+    cells.forEach(cell -> assertTrue(cell.getStyle().contains("font-family:Arial;")));
+  }
 }
