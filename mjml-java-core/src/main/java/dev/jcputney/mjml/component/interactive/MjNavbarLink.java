@@ -86,7 +86,8 @@ public class MjNavbarLink extends BodyComponent {
       "a",
       attrs("class", "mj-link", "href", escapeHref(href))
         + attrIf("rel", escapeAttr(rel))
-        + attrs("target", escapeAttr(target), "style", buildStyle(anchorStyles)));
+        + attrs("target", escapeAttr(target), "name", escapeAttr(getAttribute("name")), "style", buildStyle(
+          anchorStyles)));
     html.text(" " + sanitizeContent(node.getInnerHtml().trim()) + " ");
     html.closeInline("a");
 

@@ -180,7 +180,8 @@ public final class RenderPipeline {
     LOG.fine("Parsed MJML document");
 
     // Create global context
-    GlobalContext globalContext = new GlobalContext(configuration);
+    GlobalContext globalContext = new GlobalContext(configuration, document.root().getAttribute("lang"),
+      document.root().getAttribute("dir"));
 
     // Phase 3: Resolve includes
     if (configuration.getIncludeResolver() != null) {

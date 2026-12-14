@@ -79,6 +79,58 @@ class MjmlRendererInstanceApiTest {
   }
 
   @Test
+  void rootLanguageSetsBothHtmlAndEmailLanguage() {
+    assertLanguage(MjmlRenderer.render("<mjml lang=\"en\"><mj-body/></mjml>"), "en");
+  }
+
+  @Test
+  void rootLanguageOverridesConfigurationOnlyForThisTemplate() {
+    MjmlRenderer renderer = MjmlRenderer.create(MjmlConfiguration.builder().language("fr").build());
+    assertLanguage(renderer.renderTemplate("<mjml lang=\"pt-BR\"><mj-body/></mjml>"), "pt-BR");
+    assertLanguage(renderer.renderTemplate(SIMPLE_MJML), "fr");
+  }
+
+  @Test
+  void blankRootLanguageFallsBackToConfigurationAndIgnoresBodyLanguage() {
+    MjmlRenderer renderer = MjmlRenderer.create(MjmlConfiguration.builder().language("fr").build());
+    assertLanguage(renderer.renderTemplate("<mjml lang=\"  \"><mj-body lang=\"en\"/></mjml>"), "fr");
+    assertLanguage(renderer.renderTemplate("<mjml lang=\"\"><mj-body/></mjml>"), "fr");
+  }
+
+  @Test
+  void blankConfiguredLanguageFallsBackToUndetermined() {
+    assertLanguage(MjmlRenderer.render(SIMPLE_MJML, MjmlConfiguration.builder().language("  ").build()), "und");
+  }
+
+  @Test
+  void rootDirectionOverridesOnlyTheCurrentDocument() {
+    MjmlRenderer renderer = MjmlRenderer.create(MjmlConfiguration.builder().direction(Direction.LTR).build());
+    assertDirection(renderer.renderTemplate("<mjml dir=\"rtl\"><mj-body/></mjml>"), "rtl");
+    assertDirection(renderer.renderTemplate("<mjml dir=\"auto\"><mj-body/></mjml>"), "auto");
+    assertDirection(renderer.renderTemplate(SIMPLE_MJML), "ltr");
+  }
+
+  @Test
+  void invalidOrBlankDirectionUsesConfiguredFallback() {
+    MjmlRenderer renderer = MjmlRenderer.create(MjmlConfiguration.builder().direction(Direction.RTL).build());
+    assertDirection(renderer.renderTemplate("<mjml dir=\"  \"><mj-body/></mjml>"), "rtl");
+    assertDirection(renderer.renderTemplate("<mjml dir=\"invalid\"><mj-body/></mjml>"), "rtl");
+    assertDirection(MjmlRenderer.render(SIMPLE_MJML), "auto");
+  }
+
+  private static void assertDirection(MjmlRenderResult result, String direction) {
+    String attrs = "lang=\"und\" dir=\"" + direction + "\"";
+    assertTrue(result.html().contains("<html " + attrs));
+    assertTrue(result.html().contains("role=\"article\" " + attrs));
+  }
+
+  private static void assertLanguage(MjmlRenderResult result, String language) {
+    String lang = "lang=\"" + language + "\"";
+    assertTrue(result.html().contains("<html " + lang), "Expected " + lang + " on the HTML root");
+    assertTrue(result.html().contains("role=\"article\" " + lang), "Expected " + lang + " on the email wrapper");
+  }
+
+  @Test
   void createWithConfigRespectsSanitization() {
     MjmlConfiguration config =
       MjmlConfiguration.builder().sanitizeOutput(true).build();

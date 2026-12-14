@@ -117,14 +117,20 @@ public final class MsoHelper {
    * @return the MSO conditional transition markup
    */
   public static String msoWrapperTransition(int containerWidth, int innerWidth) {
+    return msoWrapperTransition(containerWidth, innerWidth, "");
+  }
+
+  /** Applies wrapper spacing to the next Outlook section table. */
+  public static String msoWrapperTransition(int containerWidth, int innerWidth, String gap) {
+    String padding = gap.isEmpty() ? "" : "padding-top:" + gap + ";";
     // language=HTML
     return """
       <!--[if mso | IE]>
       </td></tr></table></td></tr><tr><td class="" width="%dpx" >
-      <table align="center" border="0" cellpadding="0" cellspacing="0" class="" role="presentation" style="width:%dpx;" width="%d" >
+      <table align="center" border="0" cellpadding="0" cellspacing="0" class="" role="presentation" style="width:%dpx;%s" width="%d" >
       <tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;">
       <![endif]-->
       """
-      .formatted(containerWidth, innerWidth, innerWidth);
+      .formatted(containerWidth, innerWidth, padding, innerWidth);
   }
 }

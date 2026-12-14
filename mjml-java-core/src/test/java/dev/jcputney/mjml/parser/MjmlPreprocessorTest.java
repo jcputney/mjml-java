@@ -11,6 +11,17 @@ import org.junit.jupiter.api.Test;
 class MjmlPreprocessorTest {
 
   @Test
+  void separatesAdjacentAttributesWithoutChangingQuotedOrRawContent() {
+    String literal = "<mj-column a='1'b='2'/>";
+    String input = "<mjml><!--" + literal + "--><mj-body><mj-section a='1'b='2'c=\"x'y\">"
+      + "<mj-raw>" + literal + "</mj-raw></mj-section></mj-body></mjml>";
+    String processed = MjmlPreprocessor.preprocess(input);
+    assertTrue(processed.contains("a='1' b='2' c=\"x'y\""));
+    assertTrue(processed.contains("<!--" + literal + "-->"));
+    assertTrue(processed.contains("<![CDATA[" + literal + "]]>"));
+  }
+
+  @Test
   void wrapsTextContentInCdata() {
     String input = "<mjml><mj-body><mj-text>Hello <b>World</b></mj-text></mj-body></mjml>";
     String result = MjmlPreprocessor.preprocess(input);

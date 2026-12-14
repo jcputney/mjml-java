@@ -1,0 +1,24 @@
+name: MJML parity
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 8 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version: "21"
+          distribution: temurin
+          cache: maven
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: scripts/check-mjml-parity.sh

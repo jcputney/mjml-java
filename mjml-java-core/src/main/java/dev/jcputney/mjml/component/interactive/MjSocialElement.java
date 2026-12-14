@@ -2,6 +2,7 @@
 package dev.jcputney.mjml.component.interactive;
 
 import dev.jcputney.mjml.component.BodyComponent;
+import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -104,7 +105,7 @@ public class MjSocialElement extends BodyComponent {
     HtmlBuilder html = new HtmlBuilder();
     html.wrap("table", attrs(tableMap),
       () -> html.wrap("tbody",
-        () -> html.wrap("tr",
+        () -> html.wrap("tr", attrs("class", escapeAttr(getAttribute("css-class"))),
           () -> appendIconAndTextCells(html, parent))));
 
     return html.toString();
@@ -118,7 +119,7 @@ public class MjSocialElement extends BodyComponent {
    */
   public String renderVertical(MjSocial parent) {
     HtmlBuilder html = new HtmlBuilder();
-    html.wrap("tr",
+    html.wrap("tr", attrs("class", escapeAttr(getAttribute("css-class"))),
       () -> appendIconAndTextCells(html, parent));
 
     return html.toString();
@@ -144,11 +145,15 @@ public class MjSocialElement extends BodyComponent {
     String borderRadius = getInheritedAttribute(parent, "border-radius", "3px");
     String iconSize = getInheritedAttribute(parent, "icon-size", "20px");
 
+    String textContent = sanitizeContent(node.getInnerHtml().trim());
+    boolean iconRight = "right".equals(getAttribute("icon-position"));
+    if (iconRight && !textContent.isEmpty()) {
+      appendTextCell(html, parent, href, hasHref, target, verticalAlign, textContent);
+    }
     appendIconCell(html, parent, src, backgroundColor, href, hasHref, target,
       getAttribute("alt", ""), borderRadius, iconSize, verticalAlign);
 
-    String textContent = sanitizeContent(node.getInnerHtml().trim());
-    if (!textContent.isEmpty()) {
+    if (!iconRight && !textContent.isEmpty()) {
       appendTextCell(html, parent, href, hasHref, target, verticalAlign, textContent);
     }
   }
@@ -250,8 +255,14 @@ public class MjSocialElement extends BodyComponent {
     var iconTableMap = new LinkedHashMap<>(HtmlBuilder.PRESENTATION_TABLE_ATTRS);
     iconTableMap.put("style", innerTableStyle);
 
+    // Element inline, class and tag values precede the parent, which in turn precedes mj-all.
+    String iconHeight = AttributeResolver.resolveForElement(node, "icon-height", globalContext);
+    if (iconHeight == null) {
+      iconHeight = parent == null ? getAttribute("icon-height", "") : parent.getAttribute("icon-height", "");
+    }
     String iconTdStyle = (iconPadding != null && !iconPadding.isEmpty() ? "padding:" + iconPadding + ";" : "")
-      + "font-size:0;height:" + iconSize + ";vertical-align:" + verticalAlign + ";width:" + iconSize + ";";
+      + "font-size:0;height:" + (iconHeight.isEmpty() ? iconSize : escapeAttr(iconHeight)) + ";vertical-align:"
+      + verticalAlign + ";width:" + iconSize + ";";
 
     var imgAttrs = new LinkedHashMap<String, String>();
     imgAttrs.put("alt", escapeAttr(alt));
@@ -266,7 +277,8 @@ public class MjSocialElement extends BodyComponent {
           () -> html.wrap("tr",
             () -> html.wrap("td", attrs("style", iconTdStyle), () -> {
               if (hasHref) {
-                html.wrap("a", attrs("href", escapeHref(href), "target", escapeAttr(target)),
+                html.wrap("a", attrs("href", escapeHref(href), "rel", escapeAttr(getAttribute("rel")), "target",
+                  escapeAttr(target)),
                   () -> html.selfClose("img", imgAttrStr));
               } else {
                 html.selfClose("img", imgAttrStr);
@@ -314,7 +326,8 @@ public class MjSocialElement extends BodyComponent {
   private void appendTextCell(HtmlBuilder html, MjSocial parent, String href, boolean hasHref,
     String target, String verticalAlign, String textContent) {
     String textPadding = getInheritedAttribute(parent, "text-padding", "4px 4px 4px 0");
-    String textTdStyle = "vertical-align:" + verticalAlign + ";padding:" + textPadding + ";text-align:left;";
+    String textTdStyle = "vertical-align:" + verticalAlign + ";padding:" + textPadding + ";text-align:" + escapeAttr(
+      getAttribute("align", "left")) + ";";
 
     String textStyle = buildStyle(orderedMap(
       "color", getInheritedAttribute(parent, "color", "#000"),
@@ -325,7 +338,8 @@ public class MjSocialElement extends BodyComponent {
 
     html.wrap("td", attrs("style", textTdStyle), () -> {
       if (hasHref) {
-        html.openInline("a", attrs("href", escapeHref(href), "style", textStyle, "target", escapeAttr(target)))
+        html.openInline("a", attrs("href", escapeHref(href), "style", textStyle, "rel", escapeAttr(getAttribute("rel")),
+          "target", escapeAttr(target)))
           .text(" " + textContent + " ")
           .closeInlineLn("a");
       } else {

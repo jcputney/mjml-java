@@ -93,7 +93,7 @@ public class MjCarousel extends BodyComponent {
 
     String iconWidth = getAttribute("icon-width", "44px");
     String iconWidthNum = iconWidth.replace("px", "");
-    boolean showThumbnails = "visible".equals(getAttribute("thumbnails", "visible"));
+    String thumbnails = getAttribute("thumbnails", "visible");
 
     globalContext.styles().addComponentStyle(buildCarouselCss(iconWidthNum));
 
@@ -110,8 +110,8 @@ public class MjCarousel extends BodyComponent {
       "style", "display:table;width:100%;table-layout:fixed;text-align:center;font-size:0px;"));
     html.indent();
 
-    if (showThumbnails) {
-      renderThumbnails(html);
+    if ("visible".equals(thumbnails) || "supported".equals(thumbnails)) {
+      renderThumbnails(html, "supported".equals(thumbnails));
     }
 
     renderMainTable(html, iconWidthNum, getAttribute("left-icon"), getAttribute("right-icon"));
@@ -142,7 +142,7 @@ public class MjCarousel extends BodyComponent {
   }
 
   /** Renders the thumbnail strip with labeled anchor elements. */
-  private void renderThumbnails(HtmlBuilder html) {
+  private void renderThumbnails(HtmlBuilder html, boolean hidden) {
     String tbBorder = getAttribute("tb-border", "0");
     String tbBorderRadius = getAttribute("tb-border-radius", "0");
     String tbWidth = getAttribute("tb-width", "");
@@ -163,7 +163,7 @@ public class MjCarousel extends BodyComponent {
         + tbBorder
         + ";border-radius:"
         + tbBorderRadius
-        + ";display:inline-block;overflow:hidden;width:"
+        + (hidden ? ";display:none;" : ";display:inline-block;") + "overflow:hidden;width:"
         + (tbWidthInt > 0 ? tbWidthInt + "px" : tbWidth)
         + ";";
       String tbClass =

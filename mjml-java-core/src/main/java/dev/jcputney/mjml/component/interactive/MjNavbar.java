@@ -36,10 +36,10 @@ public class MjNavbar extends BodyComponent {
     Map.entry("ico-line-height", "30px"),
     Map.entry("ico-open", "&#9776;"),
     Map.entry("ico-padding", "10px"),
-    Map.entry("ico-padding-bottom", "10px"),
-    Map.entry("ico-padding-left", "10px"),
-    Map.entry("ico-padding-right", "10px"),
-    Map.entry("ico-padding-top", "10px"),
+    Map.entry("ico-padding-bottom", ""),
+    Map.entry("ico-padding-left", ""),
+    Map.entry("ico-padding-right", ""),
+    Map.entry("ico-padding-top", ""),
     Map.entry("ico-text-decoration", "none"),
     Map.entry("ico-text-font-size", "26px"),
     Map.entry("ico-text-transform", "uppercase"));
@@ -145,7 +145,9 @@ public class MjNavbar extends BodyComponent {
       "-moz-user-select", "none", "user-select", "none",
       "color", colorValue, "font-size", icoFontSize,
       "font-family", icoFontFamily, "text-transform", icoTextTransform,
-      "text-decoration", "none", "line-height", icoLineHeight, "padding", icoPadding));
+      "text-decoration", "none", "line-height", icoLineHeight, "padding", icoPadding,
+      "padding-bottom", getAttribute("ico-padding-bottom"), "padding-left", getAttribute("ico-padding-left"),
+      "padding-right", getAttribute("ico-padding-right"), "padding-top", getAttribute("ico-padding-top")));
 
     String icoOpen = encodeNonAscii(getAttribute("ico-open", "&#9776;"));
     String icoClose = encodeNonAscii(getAttribute("ico-close", "&#8855;"));

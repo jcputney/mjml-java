@@ -42,6 +42,27 @@ class GoldenFileTest {
       });
   }
 
+  @TestFactory
+  Stream<DynamicTest> compareWithOfficialRenderer() throws IOException {
+    String referenceDirectory = System.getProperty("mjml.referenceDirectory");
+    if (referenceDirectory == null) {
+      return Stream.empty();
+    }
+    Path reference = Path.of(referenceDirectory);
+    try (var files = Files.list(GOLDEN_DIR)) {
+      var inputs = files.filter(p -> p.toString().endsWith(".mjml")).sorted().toList();
+      assertFalse(inputs.isEmpty(), "No MJML inputs found");
+      return inputs.stream().map(input -> DynamicTest.dynamicTest("official:" + input.getFileName(), () -> {
+        Path expected = reference.resolve(input.getFileName().toString().replace(".mjml", ".html"));
+        String official = normalizeHtml(Files.readString(expected));
+        String actual = normalizeHtml(MjmlRenderer.render(Files.readString(input)).html());
+        if (!official.equals(actual)) {
+          fail("Official MJML differs for " + input.getFileName() + " at " + findFirstDifference(official, actual));
+        }
+      }));
+    }
+  }
+
   private void runGoldenTest(Path mjmlPath) throws IOException {
     String mjml = Files.readString(mjmlPath);
     assertNotNull(mjml);

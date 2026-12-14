@@ -1,0 +1,11 @@
+<mjml lang="ar" dir="rtl">
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-table width="500px" cellspacing="10">
+          <tr><td>مرحبا</td></tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

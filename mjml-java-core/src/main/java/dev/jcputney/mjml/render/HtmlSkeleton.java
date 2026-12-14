@@ -33,22 +33,17 @@ public final class HtmlSkeleton {
   public static String assemble(String bodyContent, GlobalContext ctx) {
     StringBuilder sb = new StringBuilder(INITIAL_BUFFER_CAPACITY);
 
-    String lang = ctx.getConfiguration().getLanguage();
-    if (lang == null || lang.isEmpty()) {
-      lang = "und";
-    }
-
     // File-start content (mj-raw position="file-start")
     for (String content : ctx.metadata().getFileStartContent()) {
       sb.append(content).append("\n");
     }
 
-    String dir = ctx.getConfiguration().getDirection().value();
+    String dir = ctx.getDocumentDirection().value();
 
     // DOCTYPE + html tag
     sb.append("<!doctype html>\n");
     sb.append("<html lang=\"")
-      .append(escapeText(lang))
+      .append(escapeText(ctx.getDocumentLanguage()))
       .append("\" dir=\"")
       .append(dir)
       .append("\"");

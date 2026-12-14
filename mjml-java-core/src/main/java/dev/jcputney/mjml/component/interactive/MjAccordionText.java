@@ -49,7 +49,8 @@ public class MjAccordionText extends BodyComponent {
   public String render() {
     String backgroundColor = getAttribute("background-color", "");
     String color = getAttribute("color", "#000000");
-    String fontFamily = getAttribute("font-family", "Ubuntu, Helvetica, Arial, sans-serif");
+    String fontFamily = node.getAttribute("font-family") != null ? getAttribute("font-family") : resolveAncestorAttr(
+      "font-family", getAttribute("font-family"));
     String fontSize = getAttribute("font-size", "13px");
     String lineHeight = getAttribute("line-height", "1");
     String padding = getAttribute("padding", "16px");
@@ -66,14 +67,20 @@ public class MjAccordionText extends BodyComponent {
       "background", backgroundColor,
       "font-size", fontSize,
       "font-family", fontFamily,
+      "font-weight", getAttribute("font-weight"),
       "line-height", lineHeight,
       "color", color,
-      "padding", padding));
+      "padding", padding,
+      "padding-bottom", getAttribute("padding-bottom"),
+      "padding-left", getAttribute("padding-left"),
+      "padding-right", getAttribute("padding-right"),
+      "padding-top", getAttribute("padding-top")));
 
     HtmlBuilder html = new HtmlBuilder();
     html.wrap("table", attrs("cellspacing", "0", "cellpadding", "0", "style", tableStyle),
       () -> html.wrap("tbody",
-        () -> html.wrap("tr", () -> html.openInline("td", attrs("style", tdStyle))
+        () -> html.wrap("tr", () -> html.openInline("td", attrs("class", escapeAttr(getAttribute("css-class")), "style",
+          tdStyle))
           .text(" " + content + " ")
           .closeInlineLn("td"))));
 
