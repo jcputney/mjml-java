@@ -250,6 +250,26 @@ class UpstreamRenderingTest {
   }
 
   @Test
+  void socialParentHeightOverridesGlobalButChildClassWins() {
+    String html = MjmlRenderer.render("""
+      <mjml>
+        <mj-head><mj-attributes>
+          <mj-all icon-height="30px"/>
+          <mj-class name="child" icon-height="50px"/>
+        </mj-attributes></mj-head>
+        <mj-body><mj-section><mj-column>
+          <mj-social icon-size="20px" icon-height="40px">
+            <mj-social-element name="facebook">One</mj-social-element>
+            <mj-social-element name="linkedin" mj-class="child">Two</mj-social-element>
+          </mj-social>
+        </mj-column></mj-section></mj-body>
+      </mjml>
+      """).html();
+    assertTrue(html.contains("height:40px;vertical-align:middle;width:20px;"));
+    assertTrue(html.contains("height:50px;vertical-align:middle;width:20px;"));
+  }
+
+  @Test
   void accordionOnlyInlineChildFontsOverrideInheritedFonts() {
     String html = MjmlRenderer.render("""
       <mjml>

@@ -2,6 +2,7 @@
 package dev.jcputney.mjml.component.interactive;
 
 import dev.jcputney.mjml.component.BodyComponent;
+import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -254,9 +255,10 @@ public class MjSocialElement extends BodyComponent {
     var iconTableMap = new LinkedHashMap<>(HtmlBuilder.PRESENTATION_TABLE_ATTRS);
     iconTableMap.put("style", innerTableStyle);
 
-    String iconHeight = getAttribute("icon-height", "");
-    if (iconHeight.isEmpty() && parent != null) {
-      iconHeight = parent.getAttribute("icon-height", "");
+    // Element inline, class and tag values precede the parent, which in turn precedes mj-all.
+    String iconHeight = AttributeResolver.resolveForElement(node, "icon-height", globalContext);
+    if (iconHeight == null) {
+      iconHeight = parent == null ? getAttribute("icon-height", "") : parent.getAttribute("icon-height", "");
     }
     String iconTdStyle = (iconPadding != null && !iconPadding.isEmpty() ? "padding:" + iconPadding + ";" : "")
       + "font-size:0;height:" + (iconHeight.isEmpty() ? iconSize : escapeAttr(iconHeight)) + ";vertical-align:"

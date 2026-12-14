@@ -32,6 +32,31 @@ public final class AttributeResolver {
   public static String resolve(
     MjmlNode node, String attributeName, GlobalContext globalContext, Map<String, String> componentDefaults) {
 
+    String value = resolveForElement(node, attributeName, globalContext);
+    if (value != null) {
+      return value;
+    }
+
+    // Level 4: mj-all defaults
+    Map<String, String> allDefaults = globalContext.attributes().getAllDefaults();
+    value = allDefaults.get(attributeName);
+    if (value != null) {
+      return expandShortHex(value);
+    }
+
+    // Level 5: Component hardcoded defaults
+    return componentDefaults.get(attributeName);
+  }
+
+  /**
+   * Resolves inline, class and tag attributes before inherited values or global defaults.
+   *
+   * @param node          the element node
+   * @param attributeName the attribute to resolve
+   * @param globalContext the document-wide context
+   * @return the element-specific value, or null when none is configured
+   */
+  public static String resolveForElement(MjmlNode node, String attributeName, GlobalContext globalContext) {
     // Level 1: Inline attribute
     String value = node.getAttribute(attributeName);
     if (value != null) {
@@ -53,19 +78,7 @@ public final class AttributeResolver {
     // Level 3: Tag-specific defaults
     Map<String, String> tagDefaults = globalContext.attributes().getDefaultAttributes(node.getTagName());
     value = tagDefaults.get(attributeName);
-    if (value != null) {
-      return expandShortHex(value);
-    }
-
-    // Level 4: mj-all defaults
-    Map<String, String> allDefaults = globalContext.attributes().getAllDefaults();
-    value = allDefaults.get(attributeName);
-    if (value != null) {
-      return expandShortHex(value);
-    }
-
-    // Level 5: Component hardcoded defaults
-    return componentDefaults.get(attributeName);
+    return value == null ? null : expandShortHex(value);
   }
 
   /**
