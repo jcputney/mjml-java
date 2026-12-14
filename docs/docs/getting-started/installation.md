@@ -13,7 +13,7 @@ MJML for Java 1.x renders MJML 4. Version 2.x defaults to MJML 5 and adds a [con
 
 The version selector requires 2.x. If the installation examples still show 1.x,
 check out the 2.x source and run `mvn install` from the repository root with JDK 17
-or later. Use the project version from the root `pom.xml` (currently `2.0.0-SNAPSHOT`)
+or later. Use the project version from the root `pom.xml` (currently `2.0.0`)
 for `mjml-java-core` and any `mjml-java-resolvers`, `mjml-java-spring` or
 `mjml-java-bom` dependencies. Gradle users building against this local version
 also need `mavenLocal()` in their repositories.
@@ -39,7 +39,7 @@ Add the following dependency to your `pom.xml`:
 <dependency>
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-core</artifactId>
-    <version>1.0.6</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
@@ -48,13 +48,13 @@ Add the following dependency to your `pom.xml`:
 Add the following to your `build.gradle`:
 
 ```groovy
-implementation 'dev.jcputney:mjml-java-core:1.0.6'
+implementation 'dev.jcputney:mjml-java-core:2.0.0'
 ```
 
 Or for Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
-implementation("dev.jcputney:mjml-java-core:1.0.6")
+implementation("dev.jcputney:mjml-java-core:2.0.0")
 ```
 
 ## Using the BOM
@@ -69,7 +69,7 @@ To manage versions across multiple modules, import the BOM:
         <dependency>
             <groupId>dev.jcputney</groupId>
             <artifactId>mjml-java-bom</artifactId>
-            <version>1.0.6</version>
+            <version>2.0.0</version>
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -92,7 +92,7 @@ To manage versions across multiple modules, import the BOM:
 
 ```groovy
 dependencies {
-    implementation platform('dev.jcputney:mjml-java-bom:1.0.6')
+    implementation platform('dev.jcputney:mjml-java-bom:2.0.0')
     implementation 'dev.jcputney:mjml-java-core'
     implementation 'dev.jcputney:mjml-java-resolvers'
 }

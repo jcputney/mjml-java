@@ -51,7 +51,7 @@ Add the resolvers module to your project:
 <dependency>
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-resolvers</artifactId>
-    <version>1.0.6</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 

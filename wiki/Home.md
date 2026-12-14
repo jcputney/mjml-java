@@ -39,13 +39,13 @@ MJML for Java is a Java renderer for [MJML](https://mjml.io/). It converts MJML 
 <dependency>
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-core</artifactId>
-    <version>1.0.6</version>
+    <version>2.0.0</version>
 </dependency>
 ```
 
 **Gradle:**
 ```groovy
-implementation 'dev.jcputney:mjml-java-core:1.0.6'
+implementation 'dev.jcputney:mjml-java-core:2.0.0'
 ```
 
 ## Minimal Example
