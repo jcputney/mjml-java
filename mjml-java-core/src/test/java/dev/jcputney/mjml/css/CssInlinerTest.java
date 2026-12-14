@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.css;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -301,5 +302,11 @@ class CssInlinerTest {
     assertNotNull(html);
     assertTrue(html.contains("Styled text"));
     // The inline CSS engine should process mj-style inline="inline" styles
+  }
+
+  @Test
+  void standaloneInliningPreservesUnmatchedMarkup() {
+    String source = "<img alt=\"\" style=\"\" />";
+    assertEquals(source, CssInliner.inlineAdditionalOnly(source, ".missing { color: red; }"));
   }
 }

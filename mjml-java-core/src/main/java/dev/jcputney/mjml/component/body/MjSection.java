@@ -1,22 +1,17 @@
 
 package dev.jcputney.mjml.component.body;
 
-import dev.jcputney.mjml.component.BaseComponent;
-import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.render.VmlHelper;
-import dev.jcputney.mjml.util.ColumnWidthCalculator;
 import dev.jcputney.mjml.util.CssBoxModel;
 import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
 import dev.jcputney.mjml.util.MsoHelper;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import static dev.jcputney.mjml.util.HtmlBuilder.attrs;
 
 /**
@@ -45,7 +40,6 @@ public class MjSection extends AbstractSectionComponent {
     Map.entry("padding", "20px 0"),
     Map.entry("text-align", "center"),
     Map.entry("text-padding", "4px 4px 4px 0"));
-  private static final Set<String> COLUMN_TAGS = Set.of("mj-column", "mj-group");
 
   public MjSection(
     MjmlNode node, GlobalContext globalContext, RenderContext renderContext, ComponentRegistry registry) {
@@ -236,72 +230,17 @@ public class MjSection extends AbstractSectionComponent {
    * @return the rendered HTML string representing the section's column-based children
    */
   private String renderColumnChildren() {
-    HtmlBuilder html = new HtmlBuilder();
-    List<MjmlNode> columns = getColumnChildren();
-
-    double contentWidth = getContentWidth();
-    double[] widths = ColumnWidthCalculator.calculatePixelWidths(columns, contentWidth, true);
-    String[] widthSpecs = ColumnWidthCalculator.calculateWidthSpecs(columns);
-
-    // Delay conditional markup so adjacent columns share a block, while raw children
-    // are emitted outside column cells without changing the column index or sizing.
-    String pendingMso = "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr>";
-    int i = 0;
-    for (MjmlNode col : node.getChildren()) {
-      if ("mj-raw".equals(col.getTagName())) {
-        if (!pendingMso.isEmpty()) {
-          html.mso(pendingMso);
-          pendingMso = "";
-        }
-        BaseComponent raw = registry.createComponent(col, globalContext, renderContext);
-        if (raw instanceof BodyComponent bodyComponent) {
-          html.rawVerbatim(bodyComponent.render());
-        }
-        continue;
-      }
-      if (!COLUMN_TAGS.contains(col.getTagName())) {
-        continue;
-      }
-      boolean isGroup = "mj-group".equals(col.getTagName());
-
-      String colCssClass = col.getAttribute("css-class", "");
-      String msoColClass = colCssClass.isEmpty() ? "" : colCssClass + "-outlook";
-      String msoStyle =
-        (!isGroup ? "vertical-align:" + escapeAttr(col.getAttribute("vertical-align", "top")) + ";" : "")
-          + "width:"
-          + CssUnitParser.formatPxWidth(widths[i])
-          + "px;";
-
-      String msoTdOpen = "<td class=\"" + escapeAttr(msoColClass) + "\" style=\"" + msoStyle + "\" >";
-
-      html.mso(pendingMso + msoTdOpen);
-      pendingMso = "</td>";
-
-      RenderContext colContext = renderContext
-        .withColumnWidth(widths[i], widthSpecs[i])
-        .withPosition(i, i == 0, i == columns.size() - 1);
-
-      BaseComponent component = registry.createComponent(col, globalContext, colContext);
-      if (component instanceof BodyComponent bodyComponent) {
-        html.rawVerbatim(bodyComponent.render());
-      }
-      i++;
-    }
-
-    html.mso(pendingMso + "</tr></table>");
-
-    return html.toString();
+    return new ColumnLayout(node, globalContext, renderContext, registry)
+      .renderSection(getContentWidth(), this::openColumnCell);
   }
 
-  /**
-   * Retrieves the child nodes of the current section that are categorized as column elements. This method filters the
-   * children of the section based on predefined column tags and returns only those that match, preserving the
-   * structural hierarchy of the MJML components.
-   *
-   * @return a list of {@code MjmlNode} objects representing the column-type children of the section
-   */
-  private List<MjmlNode> getColumnChildren() {
-    return getChildrenByTags(COLUMN_TAGS);
+  private String openColumnCell(MjmlNode col, double width) {
+    String cssClass = col.getAttribute("css-class", "");
+    String outlookClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
+    String alignment = "mj-group".equals(col.getTagName()) ? "" : "vertical-align:" + escapeAttr(col.getAttribute(
+      "vertical-align", "top")) + ";";
+    return "<td class=\"" + escapeAttr(outlookClass) + "\" style=\"" + alignment
+      + "width:" + CssUnitParser.formatPxWidth(width) + "px;\" >";
   }
 
   @Override

@@ -142,4 +142,17 @@ class MjGroupTest {
   private String rawTemplate(String children) {
     return "<mjml><mj-body><mj-section><mj-group>" + children + "</mj-group></mj-section></mj-body></mjml>";
   }
+
+  @Test
+  void rawSiblingsDoNotChangeSectionAndGroupAutoSizing() {
+    String children = "<mj-column width=\"200px\"/><mj-raw><span>A</span></mj-raw>"
+      + "<mj-raw><span>B</span></mj-raw><mj-column/>";
+    String section = render("<mjml><mj-body><mj-section>" + children + "</mj-section></mj-body></mjml>");
+    String group = render(rawTemplate(children));
+    String raw = "</td><![endif]--><span>A</span><span>B</span><!--[if mso | IE]>";
+    assertTrue(section.replaceAll(">\\s+<", "><").contains(raw
+      + "<td class=\"\" style=\"vertical-align:top;width:300px;\" >"));
+    assertTrue(group.replaceAll(">\\s+<", "><").contains(raw
+      + "<td style=\"vertical-align:top;width:400px;\" >"));
+  }
 }

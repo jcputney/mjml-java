@@ -295,4 +295,30 @@ class RenderPipelineTest {
     String html = render(mjml);
     assertTrue(html.contains("A /> B"), "Post-processing for inlined CSS should not alter plain text content");
   }
+
+  @Test
+  void unmatchedInlineCssNormalizesOnlyMarkupOutsideOutlookComments() {
+    String html = render("""
+      <mjml>
+        <mj-head><mj-style inline="inline">.missing { color: red; }</mj-style></mj-head>
+        <mj-body><mj-raw>
+          <img title="a /> b" alt="" style="" />
+          <!--[if mso]><v:fill alt="" style="" /><![endif]-->
+        </mj-raw></mj-body>
+      </mjml>
+      """);
+    assertTrue(html.contains("<img title=\"a /> b\" alt style>"));
+    assertTrue(html.contains("<!--[if mso]><v:fill alt=\"\" style=\"\" /><![endif]-->"));
+  }
+
+  @Test
+  void inlineSerializationEndsTheTagBeforeFollowingText() {
+    String html = render("""
+      <mjml>
+        <mj-head><mj-style inline="inline">.missing { color: red; }</mj-style></mj-head>
+        <mj-body><mj-raw><img alt="" />A /> B</mj-raw></mj-body>
+      </mjml>
+      """);
+    assertTrue(html.contains("<img alt>A /> B"));
+  }
 }
