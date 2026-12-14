@@ -4,7 +4,6 @@ package dev.jcputney.mjml.component.interactive;
 import dev.jcputney.mjml.component.BaseComponent;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
-import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -54,12 +53,13 @@ public class MjAccordionElement extends BodyComponent {
 
   @Override
   public String render() {
-    String fontFamily = getFontFamily();
+    String fontFamily = getAttribute("font-family", "");
     String labelStyle = buildStyle(orderedMap("font-size", "13px", "font-family", fontFamily));
 
+    String cellStyle = buildStyle(orderedMap("padding", "0px", "background-color", getAttribute("background-color")));
     HtmlBuilder html = new HtmlBuilder();
     html.wrap("tr",
-      () -> html.wrap("td", attrs("style", "padding:0px;"),
+      () -> html.wrap("td", attrs("style", cellStyle),
         () -> html.wrap("label", attrs("class", "mj-accordion-element", "style", labelStyle), () -> {
           // Hidden checkbox — only rendered in non-MSO/IE clients
           html.notMsoIE(() -> html.selfClose("input",
@@ -67,76 +67,25 @@ public class MjAccordionElement extends BodyComponent {
 
           html.wrap("div", () -> {
             html.wrap("div", attrs("class", "mj-accordion-title"),
-              () -> renderTitleChild(html));
+              () -> renderSlot(html, "mj-accordion-title", 0));
+            for (MjmlNode raw : node.getChildrenByTag("mj-raw")) {
+              if (registry.createComponent(raw, globalContext, renderContext) instanceof BodyComponent body) {
+                html.rawVerbatim(body.render());
+              }
+            }
             html.wrap("div", attrs("class", "mj-accordion-content"),
-              () -> renderTextChild(html));
+              () -> renderSlot(html, "mj-accordion-text", 1));
           });
         })));
 
     return html.toString();
   }
 
-  /**
-   * Retrieves the font family to be used for this element. The method attempts to
-   * resolve the font family attribute by first checking the element's own cascade,
-   * then falling back to its parent's attributes within the cascade if not found.
-   * If neither source provides a value, a default font family is returned.
-   *
-   * @return the resolved font family as a string, or the default font family
-   *         "Ubuntu, Helvetica, Arial, sans-serif" if not explicitly set.
-   */
-  String getFontFamily() {
-    // First try this element's own cascade
-    String value = getAttribute("font-family", "");
-    if (!value.isEmpty()) {
-      return value;
-    }
-    // Try parent node attributes via the full cascade
-    MjmlNode parent = node.getParent();
-    if (parent != null) {
-      String parentVal = AttributeResolver.resolve(parent, "font-family", globalContext, MjAccordion.DEFAULTS);
-      if (parentVal != null && !parentVal.isEmpty()) {
-        return parentVal;
-      }
-    }
-    return "Ubuntu, Helvetica, Arial, sans-serif";
-  }
-
-  /**
-   * Renders the child element with the tag "mj-accordion-title" as a body component
-   * if it exists within the current node. The rendered output is added to the
-   * provided {@code HtmlBuilder} instance. This function ensures the correct
-   * context is passed to the child components during rendering.
-   *
-   * @param html the {@code HtmlBuilder} instance used to append the rendered output
-   */
-  private void renderTitleChild(HtmlBuilder html) {
-    MjmlNode titleNode = node.getFirstChildByTag("mj-accordion-title");
-    if (titleNode != null) {
-      RenderContext childContext = renderContext.withPosition(0, true, true);
-      BaseComponent component = registry.createComponent(titleNode, globalContext, childContext);
-      if (component instanceof BodyComponent bodyComponent) {
-        html.rawVerbatim(bodyComponent.render());
-      }
-    }
-  }
-
-  /**
-   * Renders the child element with the tag "mj-accordion-text" as a body component
-   * if it exists within the current node. The rendered output is added to the
-   * provided {@code HtmlBuilder} instance. This function ensures the correct
-   * context is passed to the child components during rendering.
-   *
-   * @param html the {@code HtmlBuilder} instance used to append the rendered output
-   */
-  private void renderTextChild(HtmlBuilder html) {
-    MjmlNode textNode = node.getFirstChildByTag("mj-accordion-text");
-    if (textNode != null) {
-      RenderContext childContext = renderContext.withPosition(1, false, true);
-      BaseComponent component = registry.createComponent(textNode, globalContext, childContext);
-      if (component instanceof BodyComponent bodyComponent) {
-        html.rawVerbatim(bodyComponent.render());
-      }
+  private void renderSlot(HtmlBuilder html, String tag, int index) {
+    RenderContext childContext = renderContext.withPosition(index, index == 0, index == 1);
+    BaseComponent component = registry.createComponent(node.childOrEmpty(tag), globalContext, childContext);
+    if (component instanceof BodyComponent bodyComponent) {
+      html.rawVerbatim(bodyComponent.render());
     }
   }
 }

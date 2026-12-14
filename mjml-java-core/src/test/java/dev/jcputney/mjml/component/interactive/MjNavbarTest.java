@@ -107,7 +107,9 @@ class MjNavbarTest {
         </mjml>
         """);
 
-    assertFalse(html.contains("mj-menu-trigger"), "Non-hamburger mode should not contain menu trigger");
+    assertTrue(html.contains("noinput.mj-menu-checkbox"), "Shared menu CSS is always emitted");
+    assertFalse(html.contains("class=\"mj-menu-trigger\""), "Non-hamburger mode should not render a trigger");
+    assertFalse(html.contains("<input type=\"checkbox\""), "Non-hamburger mode should not render a checkbox");
     assertTrue(html.contains("Simple Link"), "Should still render the link text");
   }
 

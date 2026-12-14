@@ -1,0 +1,386 @@
+{
+  "v4/empty-input": {
+    "soft": "rejected",
+    "strict": "rejected",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/wrong-root": {
+    "soft": "rejected",
+    "strict": "rejected",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/missing-body": {
+    "soft": "rejected",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "n/a"
+  },
+  "v4/unclosed-body": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/unclosed-column": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/unclosed-text": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/unquoted": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/duplicate-attribute": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v4/adjacent-attributes": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/illegal-attribute": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/illegal-value": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/wrong-unit": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/unknown-tag": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/bad-nesting": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/nested-section": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/entities": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/attribute-entity": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v4/emoji": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/comment": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/text-comment": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/whitespace": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/raw-html": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/nested-include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/html-include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/missing-include": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "MjmlIncludeException",
+    "html": "n/a"
+  },
+  "v4/css-class": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v4/css-child": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v4/css-attribute": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v4/css-grouped": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v4/css-unmatched": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v4/css-pseudo": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/empty-input": {
+    "soft": "rejected",
+    "strict": "rejected",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/wrong-root": {
+    "soft": "rejected",
+    "strict": "rejected",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/missing-body": {
+    "soft": "rejected",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "n/a"
+  },
+  "v5/unclosed-body": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/unclosed-column": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/unclosed-text": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/unquoted": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/duplicate-attribute": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlParseException",
+    "html": "n/a"
+  },
+  "v5/adjacent-attributes": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/illegal-attribute": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/illegal-value": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/wrong-unit": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/unknown-tag": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/bad-nesting": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/nested-section": {
+    "soft": "warning",
+    "strict": "rejected",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/entities": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/attribute-entity": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v5/emoji": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/comment": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/text-comment": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/whitespace": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/raw-html": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/nested-include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/html-include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/missing-include": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "MjmlIncludeException",
+    "html": "n/a"
+  },
+  "v5/css-class": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v5/css-child": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v5/css-attribute": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v5/css-grouped": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "different"
+  },
+  "v5/css-unmatched": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  },
+  "v5/css-pseudo": {
+    "soft": "accepted",
+    "strict": "accepted",
+    "java": "accepted",
+    "html": "match"
+  }
+}

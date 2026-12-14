@@ -172,32 +172,47 @@ public class MjWrapper extends AbstractSectionComponent {
       - wrapperBox.borderRightWidth());
 
     String gap = escapeAttr(getAttribute("gap", ""));
+    String pending = "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\">";
     for (int i = 0; i < sectionChildren.size(); i++) {
       MjmlNode child = sectionChildren.get(i);
-      boolean isFirst = (i == 0);
-      boolean isLast = (i == sectionChildren.size() - 1);
-
-      if (isFirst) {
-        html.raw(MsoHelper.msoWrapperNestedOpening(containerWidth, innerWidth));
-      }
-
-      RenderContext childContext = renderContext
-        .withWidth(innerWidth)
-        .withPosition(i, isFirst, isLast)
-        .withInsideWrapper(true);
-
+      RenderContext childContext = renderContext.withWidth(innerWidth)
+        .withPosition(i, i == 0, i == sectionChildren.size() - 1).withInsideWrapper(true);
       BaseComponent component = registry.createComponent(child, globalContext, childContext);
-      if (component instanceof BodyComponent bodyComponent) {
-        html.rawVerbatim(bodyComponent.render());
+      if (!(component instanceof BodyComponent body)) {
+        continue;
+      }
+      if ("mj-raw".equals(child.getTagName())) {
+        if (!pending.isEmpty()) {
+          html.mso(pending);
+        }
+        html.rawVerbatim(body.render());
+        pending = "";
+        continue;
       }
 
-      if (!isLast) {
-        boolean nextIsSection = "mj-section".equals(sectionChildren.get(i + 1).getTagName());
-        html.raw(MsoHelper.msoWrapperTransition(containerWidth, innerWidth, nextIsSection ? gap : ""));
+      String cell = "<tr><td class=\"\" width=\"" + containerWidth + "px\" >";
+      if (body instanceof MjSection section && !section.hasBackgroundUrl()) {
+        html.mso(pending + cell + MsoHelper.wrapperSectionTable(innerWidth, i == 0 ? "" : gap));
+        html.rawVerbatim(body.render());
+        pending = "</td></tr></table></td></tr>";
       } else {
-        html.mso("</td></tr></table></td></tr></table>");
+        // Heroes and sections with background images supply their own Outlook
+        // table. Join only the outer conditional boundaries, preserving raw content.
+        String rendered = body.render().stripTrailing();
+        String start = MsoHelper.conditionalStart();
+        String end = MsoHelper.conditionalEnd();
+        int closing = rendered.lastIndexOf(start);
+        if (rendered.startsWith(start) && closing > 0 && rendered.endsWith(end)) {
+          html.rawVerbatim(start + pending + cell + rendered.substring(start.length(), closing));
+          pending = rendered.substring(closing + start.length(), rendered.length() - end.length()) + "</td></tr>";
+        } else {
+          html.mso(pending + cell);
+          html.rawVerbatim(rendered);
+          pending = "</td></tr>";
+        }
       }
     }
+    html.mso(pending + "</table>");
   }
 
   /**
@@ -229,7 +244,8 @@ public class MjWrapper extends AbstractSectionComponent {
    * @return a String representing the constructed VML rectangle definition
    */
   private String buildVmlRect(String widthStyle, String bgUrl, String bgColor) {
-    return VmlHelper.buildWrapperVmlRect(
-      widthStyle, bgUrl, bgColor, resolveBackgroundPosition(), getAttribute("background-size", "auto"));
+    return VmlHelper.buildSectionVmlRect(
+      widthStyle, bgUrl, bgColor, resolveBackgroundPosition(), getAttribute("background-size", "auto"), getAttribute(
+        "background-repeat", "repeat"));
   }
 }

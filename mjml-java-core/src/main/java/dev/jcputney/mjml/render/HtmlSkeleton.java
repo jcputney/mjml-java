@@ -149,6 +149,10 @@ public final class HtmlSkeleton {
       sb.append("  </style>\n");
     }
 
+    for (String raw : ctx.metadata().getHeadRaw()) {
+      sb.append(raw).append("\n");
+    }
+
     // Head comments (preserved from MJML source)
     for (String comment : ctx.metadata().getHeadComments()) {
       // Strip -- sequences to prevent HTML comment injection
@@ -161,6 +165,9 @@ public final class HtmlSkeleton {
 
     // Body
     sb.append("<body");
+    if (!ctx.metadata().getBodyId().isEmpty()) {
+      sb.append(" id=\"").append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBodyId())).append('"');
+    }
     if (!ctx.metadata().getBodyClass().isEmpty()) {
       sb.append(" class=\"").append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBodyClass())).append('"');
     }

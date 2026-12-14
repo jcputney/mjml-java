@@ -148,6 +148,10 @@ public class MjColumn extends BodyComponent {
     var children = node.getChildren();
     for (int i = 0; i < children.size(); i++) {
       MjmlNode child = children.get(i);
+      if ("#comment".equals(child.getTagName())) {
+        html.line("<!-- " + child.getTextContent().trim().replace("--", "") + " -->");
+        continue;
+      }
       if (child.getTagName().startsWith("#")) {
         continue;
       }
@@ -270,7 +274,7 @@ public class MjColumn extends BodyComponent {
     addBorderStyles(styles, "border", "border-bottom", "border-left", "border-right", "border-top");
     addIfPresent(styles, "border-radius");
     styles.put("vertical-align", getAttribute("vertical-align", "top"));
-    if (hasBorderRadius()) {
+    if (hasBorderRadius() || (!hasGutter() && !getAttribute("inner-border-radius", "").isEmpty())) {
       styles.put("border-collapse", "separate");
     }
     return styles;

@@ -22,3 +22,19 @@ jobs:
         with:
           node-version: "24"
       - run: scripts/check-mjml-parity.sh
+      - run: mvn -B -ntp verify
+      - name: Compare both renderers and the published Java baseline
+        working-directory: scripts/compatibility
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install playwright install --with-deps chromium --only-shell
+          npm run check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility
+          path: |
+            target/compatibility/**/*.json
+            target/compatibility/**/*.csv
+            target/compatibility/**/*.png
+            target/compatibility/*-api.txt

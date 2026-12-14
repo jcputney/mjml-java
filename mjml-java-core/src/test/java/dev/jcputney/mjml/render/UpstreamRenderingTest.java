@@ -37,6 +37,51 @@ class UpstreamRenderingTest {
     return body("<mj-section><mj-column>" + children + "</mj-column></mj-section>");
   }
 
+  @Test
+  void carouselCapsAutomaticThumbnailWidths() {
+    String html = column("<mj-carousel><mj-carousel-image src='a.png'/><mj-carousel-image src='b.png'/></mj-carousel>");
+    assertEquals(2, html.split("width=\"110\"", -1).length - 1);
+  }
+
+  @Test
+  void navbarUsesConfiguredAlignmentInOutlook() {
+    String html = column("<mj-navbar align='right'><mj-navbar-link href='/'>Home</mj-navbar-link></mj-navbar>");
+    assertTrue(html.contains("cellspacing=\"0\" align=\"right\"><tr>"));
+  }
+
+  @Test
+  void accordionSuppliesBothCellsForEmptyElement() {
+    String html = column("<mj-accordion><mj-accordion-element/></mj-accordion>");
+    assertEquals(1, byClass(html, "mj-accordion-title").size());
+    assertEquals(1, byClass(html, "mj-accordion-content").size());
+    assertTrue(html.contains("<label class=\"mj-accordion-element\" style=\"font-size:13px;\">"));
+  }
+
+  @Test
+  void heroUsesBackgroundDimensionsForOutlook() {
+    String html = body("<mj-hero height='240px' background-height='300px' background-width='700px'/>");
+    String image = html.substring(html.indexOf("<v:image")).split(">", 2)[0];
+    assertTrue(image.contains("height:300px;"));
+    assertTrue(image.contains("width:700px;"));
+  }
+
+  @Test
+  void carouselKeepsImageRelAndUsesTargetOverrideOnlyOnThumbnail() {
+    String html = column(
+      "<mj-carousel><mj-carousel-image src='a.png' href='https://example.org' rel='nofollow' target='_self'/></mj-carousel>");
+    assertTrue(html.contains("href=\"#1\" target=\"_self\""));
+    assertTrue(html.contains("href=\"https://example.org\" rel=\"nofollow\" target=\"_blank\""));
+  }
+
+  @Test
+  void backgroundAxesOverrideJustOneCoordinate() {
+    String html = body("<mj-wrapper background-url='bg.png' background-position-x='left'>"
+      + "<mj-section background-url='section.png' background-position-y='bottom'><mj-column/></mj-section></mj-wrapper>");
+    assertTrue(html.contains("background-position:left top;"));
+    assertTrue(html.contains("background-position:center bottom;"));
+    assertTrue(html.contains("origin=\"0.5, 0\" position=\"0.5, 0\" src=\"bg.png\""));
+  }
+
   private List<HtmlElement> byClass(String html, String name) {
     return HtmlDocumentParser.parse(html).allDescendants().stream()
       .filter(el -> el.getClassNames().contains(name)).toList();

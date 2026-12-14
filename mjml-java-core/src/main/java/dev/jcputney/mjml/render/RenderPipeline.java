@@ -252,6 +252,8 @@ public final class RenderPipeline {
       BaseComponent component = registry.createComponent(child, globalContext, dummyContext);
       if (component instanceof HeadComponent headComponent) {
         headComponent.process();
+      } else if (component instanceof MjRaw raw) {
+        globalContext.metadata().addHeadRaw(raw.render());
       }
     }
   }

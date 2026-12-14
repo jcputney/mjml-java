@@ -64,6 +64,9 @@ with fresh MJML 4.18.0 and 5.4.1 CLI output as well as the checked-in v4 HTML. T
 runs the same command in a temporary directory. The v5 comparison also normalizes CSS spacing and line breaks.
 Review any differences before changing a fixture. The default Maven build works without Node.js.
 
+For the broader release checks, follow the [compatibility guide](https://github.com/jcputney/mjml-java/blob/main/scripts/compatibility/README.md).
+It covers generated inputs, component and parser reports, the published Java baseline and browser screenshots.
+
 Golden test resources are located flat in a single directory:
 
 ```

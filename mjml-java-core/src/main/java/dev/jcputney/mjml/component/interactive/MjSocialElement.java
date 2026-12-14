@@ -262,17 +262,20 @@ public class MjSocialElement extends BodyComponent {
       iconHeight = parent == null ? getAttribute("icon-height", "") : parent.getAttribute("icon-height", "");
     }
     String iconTdStyle = (iconPadding != null && !iconPadding.isEmpty() ? "padding:" + iconPadding + ";" : "")
-      + "font-size:0;height:" + (iconHeight.isEmpty() ? iconSize : escapeAttr(iconHeight)) + ";vertical-align:"
-      + verticalAlign + ";width:" + iconSize + ";";
+      + "font-size:0;height:" + (iconHeight.isEmpty() ? iconSize : escapeAttr(iconHeight))
+      + ";vertical-align:middle;width:" + iconSize + ";";
 
     var imgAttrs = new LinkedHashMap<String, String>();
     imgAttrs.put("alt", escapeAttr(alt));
+    imgAttrs.put("title", escapeAttr(getAttribute("title")));
     imgAttrs.put("src", escapeAttr(src));
     String border = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? "border:" + escapeAttr(
       getInheritedAttribute(parent, "border", "0")) + ";" : "";
     imgAttrs.put("style", border + "border-radius:" + borderRadius + ";display:block;");
     imgAttrs.put("width", iconSizeNum);
-    String imgAttrStr = attrs(imgAttrs);
+    imgAttrs.put("srcset", escapeAttr(getAttribute("srcset")));
+    imgAttrs.put("sizes", escapeAttr(getAttribute("sizes")));
+    String imgAttrStr = HtmlBuilder.unsortedAttrs(imgAttrs);
 
     html.wrap("td", attrs("style", buildStyle(tdStyles)),
       () -> html.wrap("table", attrs(iconTableMap),
@@ -329,12 +332,14 @@ public class MjSocialElement extends BodyComponent {
   private void appendTextCell(HtmlBuilder html, MjSocial parent, String href, boolean hasHref,
     String target, String verticalAlign, String textContent) {
     String textPadding = getInheritedAttribute(parent, "text-padding", "4px 4px 4px 0");
-    String textTdStyle = "vertical-align:" + verticalAlign + ";padding:" + textPadding + ";text-align:" + escapeAttr(
+    String textTdStyle = "vertical-align:middle;padding:" + textPadding + ";text-align:" + escapeAttr(
       getAttribute("align", "left")) + ";";
 
     String textStyle = buildStyle(orderedMap(
       "color", getInheritedAttribute(parent, "color", "#000"),
       "font-size", getInheritedAttribute(parent, "font-size", "13px"),
+      "font-weight", getInheritedAttribute(parent, "font-weight", ""),
+      "font-style", getInheritedAttribute(parent, "font-style", ""),
       "font-family", getInheritedAttribute(parent, "font-family", "Ubuntu, Helvetica, Arial, sans-serif"),
       "line-height", getInheritedAttribute(parent, "line-height", "1"),
       "text-decoration", getInheritedAttribute(parent, "text-decoration", "none")));

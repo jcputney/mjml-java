@@ -5,6 +5,7 @@ import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
+import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -95,10 +96,11 @@ public class MjImage extends BodyComponent {
             if (!href.isEmpty()) {
               var anchorAttrMap = new LinkedHashMap<String, String>();
               anchorAttrMap.put("href", escapeHref(href));
-              anchorAttrMap.put("rel", escapeAttr(getAttribute("rel", "")));
               anchorAttrMap.put("target", escapeAttr(getAttribute("target", "_blank")));
+              anchorAttrMap.put("rel", escapeAttr(getAttribute("rel", "")));
+              anchorAttrMap.put("name", escapeAttr(getAttribute("name", "")));
               anchorAttrMap.put("title", escapeAttr(getAttribute("title", "")));
-              html.wrap("a", attrs(anchorAttrMap),
+              html.wrap("a", unsortedAttrs(anchorAttrMap),
                 () -> html.selfClose("img", imgAttrStr));
             } else {
               html.selfClose("img", imgAttrStr);
@@ -129,9 +131,10 @@ public class MjImage extends BodyComponent {
     imgAttrMap.put("sizes", escapeAttr(getAttribute("sizes", "")));
     imgAttrMap.put("style", buildStyle(buildImageStyles()));
     imgAttrMap.put("title", escapeAttr(getAttribute("title", "")));
-    imgAttrMap.put("usemap", escapeAttr(getAttribute("usemap", "")));
     imgAttrMap.put("width", String.valueOf(widthPx));
-    imgAttrMap.put("height", escapeAttr(getAttribute("height", "auto")));
+    imgAttrMap.put("usemap", escapeAttr(getAttribute("usemap", "")));
+    String height = getAttribute("height", "auto");
+    imgAttrMap.put("height", "auto".equals(height) ? height : Integer.toString(CssUnitParser.parseIntPx(height)));
     return unsortedAttrs(imgAttrMap);
   }
 
@@ -145,13 +148,15 @@ public class MjImage extends BodyComponent {
     // Image inline style
     Map<String, String> imgStyleMap = new LinkedHashMap<>();
     imgStyleMap.put("border", getAttribute("border", "0"));
+    addBorderStyles(imgStyleMap, "border-left", "border-right", "border-top", "border-bottom");
     addIfPresent(imgStyleMap, "border-radius");
     imgStyleMap.put("display", "block");
     imgStyleMap.put("outline", "none");
     imgStyleMap.put("text-decoration", "none");
     imgStyleMap.put("height", getAttribute("height", "auto"));
+    addIfPresent(imgStyleMap, "max-height");
     imgStyleMap.put("width", "100%");
-    imgStyleMap.put("font-size", "13px");
+    imgStyleMap.put("font-size", getAttribute("font-size", "13px"));
     return imgStyleMap;
   }
 
@@ -164,7 +169,8 @@ public class MjImage extends BodyComponent {
     // checking individual padding-left/right overrides before shorthand
     double paddingLeft = resolveShorthandSide("padding", "padding-left", 3);
     double paddingRight = resolveShorthandSide("padding", "padding-right", 1);
-    double availableWidth = containerWidth - paddingLeft - paddingRight;
+    double availableWidth = containerWidth - paddingLeft - paddingRight - getBoxModel().borderLeftWidth()
+      - getBoxModel().borderRightWidth();
 
     String widthAttr = getAttribute("width", "");
     if (widthAttr.isEmpty()) {

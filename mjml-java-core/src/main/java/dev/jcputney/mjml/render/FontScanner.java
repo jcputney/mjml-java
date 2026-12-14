@@ -51,6 +51,21 @@ final class FontScanner {
     if (tagName != null && !tagName.startsWith("#")) {
       Map<String, String> defaults = getComponentDefaults(tagName);
       String fontFamily = AttributeResolver.resolve(node, "font-family", globalContext, defaults);
+      // Accordion cells inherit their rendered font from the accordion. Social fonts
+      // appear on individual text links, not on the parent or icon-only elements.
+      if ((("mj-accordion-text".equals(tagName) || "mj-accordion-title".equals(tagName))
+        && node.getAttribute("font-family") == null) || "mj-social".equals(tagName)) {
+        fontFamily = null;
+      } else if ("mj-social-element".equals(tagName)) {
+        if (node.getInnerHtml().isBlank()) {
+          fontFamily = null;
+        } else if (node.getAttribute("font-family") == null && node.getParent() != null) {
+          String parent = AttributeResolver.resolve(node.getParent(), "font-family", globalContext, Map.of());
+          if (parent != null && !parent.isEmpty()) {
+            fontFamily = parent;
+          }
+        }
+      }
       if (fontFamily != null && !fontFamily.isEmpty()) {
         DefaultFontRegistry.registerUsedFonts(fontFamily, globalContext, registeredNames);
       }

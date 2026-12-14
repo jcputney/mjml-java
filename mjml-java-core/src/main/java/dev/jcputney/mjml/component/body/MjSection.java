@@ -74,7 +74,7 @@ public class MjSection extends AbstractSectionComponent {
 
   @Override
   public String render() {
-    if (renderContext.isInsideWrapper()) {
+    if (renderContext.isInsideWrapper() && !hasBackgroundUrl()) {
       return renderInsideWrapper();
     }
     boolean isFullWidth = "full-width".equals(getAttribute("full-width"));
@@ -95,7 +95,7 @@ public class MjSection extends AbstractSectionComponent {
   private String renderNormal() {
     String bgUrl = getAttribute("background-url", "");
     String bgColor = getAttribute("background-color");
-    String vmlRect = hasBackgroundUrl() ? buildVmlRect(globalContext.metadata().getContainerWidth() + "px", bgUrl,
+    String vmlRect = hasBackgroundUrl() ? buildVmlRect((int) renderContext.getContainerWidth() + "px", bgUrl,
       bgColor) : "";
     return renderNormalScaffold(vmlRect, renderColumnChildren(), getAttribute("css-class", ""));
   }
@@ -256,23 +256,11 @@ public class MjSection extends AbstractSectionComponent {
     }
     String cssClass = col.getAttribute("css-class", "");
     String outlookClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
-    String alignment = "mj-group".equals(col.getTagName()) ? "" : "vertical-align:" + escapeAttr(col.getAttribute(
-      "vertical-align", "top")) + ";";
+    String vertical = AttributeResolver.resolve(col, "vertical-align", globalContext,
+      "mj-group".equals(col.getTagName()) ? Map.of() : Map.of("vertical-align", "top"));
+    String alignment = vertical == null || vertical.isEmpty() ? "" : "vertical-align:" + escapeAttr(vertical) + ";";
     return "<td class=\"" + escapeAttr(outlookClass) + "\" style=\"" + alignment
       + "width:" + CssUnitParser.formatPxWidth(width) + "px;"
       + (gutter == null ? "" : "padding:" + gutter.outlookPadding() + ";") + "\" >";
-  }
-
-  @Override
-  protected void addInnerTdBorderStyles(Map<String, String> styles) {
-    addBorderStyles(styles, "border", "border-bottom", "border-left", "border-right", "border-top");
-  }
-
-  @Override
-  protected void addInnerTdPaddingOverrides(Map<String, String> styles) {
-    addIfPresent(styles, "padding-bottom");
-    addIfPresent(styles, "padding-left");
-    addIfPresent(styles, "padding-right");
-    addIfPresent(styles, "padding-top");
   }
 }

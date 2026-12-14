@@ -102,6 +102,7 @@ public class MjBody extends BodyComponent {
     divAttrs.put("aria-roledescription", "email");
     boolean v5 = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5;
     if (v5) {
+      globalContext.metadata().setBodyId(getAttribute("id", ""));
       globalContext.metadata().setBodyClass(cssClass);
     } else if (!cssClass.isEmpty()) {
       divAttrs.put("class", escapeAttr(cssClass));

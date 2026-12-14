@@ -27,17 +27,19 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
 
   String renderSection(double width, CellOpening cell) {
     HtmlBuilder html = new HtmlBuilder();
-    render(html, width, false, cell);
+    render(html, width, false, "", cell);
     return html.toString();
   }
 
-  void renderGroup(HtmlBuilder html) {
-    render(html, context.getContainerWidth(), true, (child, width, gutter) -> "<td style=\"vertical-align:top;width:"
-      + (global.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? Long.toString(Math.round(width)) : CssUnitParser
-        .formatInt(width)) + "px;\" >");
+  void renderGroup(HtmlBuilder html, String bgcolor) {
+    render(html, context.getContainerWidth(), true, bgcolor, (child, width,
+      gutter) -> "<td style=\"vertical-align:top;width:"
+        + (global.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? Long.toString(Math.round(width)) :
+          CssUnitParser
+            .formatInt(width)) + "px;\" >");
   }
 
-  private void render(HtmlBuilder html, double width, boolean group, CellOpening cell) {
+  private void render(HtmlBuilder html, double width, boolean group, String bgcolor, CellOpening cell) {
     Set<String> tags = group ? GROUP_COLUMNS : SECTION_COLUMNS;
     var children = parent.getChildren();
     var columns = children.stream().filter(child -> tags.contains(child.getTagName())).toList();
@@ -52,7 +54,8 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
     boolean rtl = gap != null && "rtl".equals(AttributeResolver.resolve(parent, "direction", global, Map.of()));
 
     // Adjacent cells share one conditional block. Flush it before any raw child.
-    String pending = group ? "<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" ><tr>" :
+    String pending = group ? "<table" + bgcolor
+      + " border=\"0\" cellpadding=\"0\" cellspacing=\"0\" role=\"presentation\" ><tr>" :
       "<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr>";
     int index = 0;
     boolean hasRaw = false;

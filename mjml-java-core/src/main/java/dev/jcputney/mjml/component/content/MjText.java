@@ -147,6 +147,11 @@ public class MjText extends BodyComponent {
     HtmlBuilder html = new HtmlBuilder();
     String content = sanitizeContent(getContent());
 
+    String height = escapeAttr(getAttribute("height", ""));
+    if (!height.isEmpty()) {
+      html.mso("<table role=\"presentation\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td height=\""
+        + height + "\" style=\"vertical-align:top;height:" + height + ";\">");
+    }
     html.openInline("div", attrs("style", buildTextStyle()));
     html.text(content);
     if (content.endsWith("\n")) {
@@ -155,6 +160,9 @@ public class MjText extends BodyComponent {
       html.closeInline("div");
     }
 
+    if (!height.isEmpty()) {
+      html.mso("</td></tr></table>");
+    }
     return html.toString();
   }
 
