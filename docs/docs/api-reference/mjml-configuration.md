@@ -32,6 +32,7 @@ MjmlConfiguration config = MjmlConfiguration.defaults();
 |--------|------|---------|-------------|
 | `language(String)` | `String` | `"und"` | Fallback when `<mjml>` omits `lang` or leaves it blank. A blank fallback resolves to `"und"`. |
 | `direction(String)` | `String` | `"auto"` | Fallback for missing or invalid root `dir`: `"auto"`, `"ltr"`, or `"rtl"`. Accepts a `Direction` enum or string. |
+| `mjmlVersion(MjmlVersion)` | `MjmlVersion` | `MjmlVersion.V5` | In 2.x, select `MjmlVersion.V4` for MJML 4 compatibility. |
 | `includeResolver(IncludeResolver)` | `IncludeResolver` | `null` | Resolver for `<mj-include>` paths (see [IncludeResolver](./include-resolver.md)) |
 | `registerComponent(String, ComponentFactory)` | `String`, `ComponentFactory` | (none) | Register a custom component tag name and its factory |
 | `sanitizeOutput(boolean)` | `boolean` | `true` | Escape HTML special characters in attribute values to prevent XSS |
@@ -78,6 +79,7 @@ After `build()` returns, the configuration cannot be changed. The custom compone
 | Method | Returns |
 |--------|---------|
 | `getLanguage()` | The configured language string |
+| `getMjmlVersion()` | The upstream MJML version selected for rendering |
 | `getDirection()` | The configured text direction as a `Direction` enum |
 | `getContentSanitizer()` | The optional content sanitizer, or `null` |
 | `getIncludeResolver()` | The include resolver, or `null` |

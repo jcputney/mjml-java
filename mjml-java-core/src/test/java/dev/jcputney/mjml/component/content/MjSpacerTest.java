@@ -34,8 +34,8 @@ class MjSpacerTest {
         </mjml>
         """);
 
-    assertTrue(html.contains("height:0px"), "Default spacer should have 0px height per MJML spec");
-    assertTrue(html.contains("line-height:0px"), "Default spacer should have matching line-height");
+    assertTrue(html.contains("height:20px"), "Both reference renderers default to 20px");
+    assertTrue(html.contains("line-height:20px"), "Default spacer should have matching line-height");
   }
 
   @Test

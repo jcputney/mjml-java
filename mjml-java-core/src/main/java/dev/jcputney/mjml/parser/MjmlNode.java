@@ -160,6 +160,22 @@ public class MjmlNode {
   }
 
   /**
+   * Returns a child for rendering a required slot without mutating the parsed tree.
+   * An omitted child inherits attributes from the same ancestors as an explicit one.
+   *
+   * @param tag the child tag
+   * @return the first matching child or a temporary empty child
+   */
+  public MjmlNode childOrEmpty(String tag) {
+    MjmlNode child = getFirstChildByTag(tag);
+    if (child == null) {
+      child = new MjmlNode(tag);
+      child.parent = this;
+    }
+    return child;
+  }
+
+  /**
    * Returns the text content of this node.
    *
    * @return the text content, never {@code null}

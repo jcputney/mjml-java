@@ -69,7 +69,7 @@ public class MjCarouselImage extends BodyComponent {
     String alt = getAttribute("alt", "");
     String title = getAttribute("title", "");
     String href = sanitizeHref(getAttribute("href", ""));
-    String target = getAttribute("target", "_blank");
+    // Both official versions apply the target override to the thumbnail only.
 
     // Build inline style for the image
     String imgStyle = (borderRadius.isEmpty() ? "" : "border-radius:" + borderRadius + ";")
@@ -86,7 +86,8 @@ public class MjCarouselImage extends BodyComponent {
 
     if (!href.isEmpty()) {
       HtmlBuilder html = new HtmlBuilder();
-      html.openInline("a", attrs("href", escapeHref(href), "target", escapeAttr(target)))
+      html.openInline("a", attrs("href", escapeHref(href), "rel", escapeAttr(getAttribute("rel", "")), "target",
+        "_blank"))
         .text(imgTag)
         .closeInline("a");
       return html.toString();

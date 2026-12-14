@@ -46,7 +46,7 @@ public class MjCarousel extends BodyComponent {
     Map.entry("tb-border", "2px solid transparent"),
     Map.entry("tb-border-radius", "6px"),
     Map.entry("tb-hover-border-color", "#fead0d"),
-    Map.entry("tb-selected-border-color", "#ccc"),
+    Map.entry("tb-selected-border-color", "#cccccc"),
     Map.entry("tb-width", ""),
     Map.entry("thumbnails", "visible"));
 
@@ -146,7 +146,10 @@ public class MjCarousel extends BodyComponent {
     String tbBorder = getAttribute("tb-border", "0");
     String tbBorderRadius = getAttribute("tb-border-radius", "0");
     String tbWidth = getAttribute("tb-width", "");
-    int tbWidthInt = tbWidth.isEmpty() ? 0 : CssUnitParser.parseIntPx(tbWidth);
+    if (tbWidth.isEmpty()) {
+      tbWidth = CssUnitParser.formatPxWidth(Math.min(110, renderContext.getContainerWidth() / slides.size())) + "px";
+    }
+    int tbWidthInt = CssUnitParser.parseIntPx(tbWidth);
 
     for (Slide slide : slides) {
       MjmlNode imgNode = slide.image();
@@ -160,9 +163,9 @@ public class MjCarousel extends BodyComponent {
       }
 
       String tbStyle = "border:"
-        + tbBorder
+        + escapeAttr(imgNode.getAttribute("tb-border", tbBorder))
         + ";border-radius:"
-        + tbBorderRadius
+        + escapeAttr(imgNode.getAttribute("tb-border-radius", tbBorderRadius))
         + (hidden ? ";display:none;" : ";display:inline-block;") + "overflow:hidden;width:"
         + (tbWidthInt > 0 ? tbWidthInt + "px" : tbWidth)
         + ";";
@@ -173,7 +176,7 @@ public class MjCarousel extends BodyComponent {
       var anchorAttrs = new LinkedHashMap<String, String>();
       anchorAttrs.put("style", tbStyle);
       anchorAttrs.put("href", "#" + slide.number());
-      anchorAttrs.put("target", "_blank");
+      anchorAttrs.put("target", escapeAttr(imgNode.getAttribute("target", "_blank")));
       anchorAttrs.put("class", tbClass);
 
       var imgAttrs = new LinkedHashMap<String, String>();
@@ -260,7 +263,8 @@ public class MjCarousel extends BodyComponent {
   /** Renders a single carousel image from its component. */
   private String renderCarouselImage(BaseComponent component) {
     if (component instanceof MjCarouselImage carouselImage) {
-      return carouselImage.renderImage(borderRadius, containerWidth);
+      return carouselImage.renderImage(escapeAttr(carouselImage.getAttribute("border-radius", borderRadius)),
+        containerWidth);
     } else if (component instanceof BodyComponent bodyComponent) {
       return bodyComponent.render();
     }

@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.component.body;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
@@ -51,6 +52,13 @@ public class MjSection extends AbstractSectionComponent {
   public double getContentWidth() {
     double containerWidth = renderContext.getContainerWidth();
     CssBoxModel box = getBoxModel();
+    if (globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
+      // MJML 5 uses the numeric part of percentage padding in its width calculation.
+      double[] padding = CssUnitParser.parseShorthand(getAttribute("padding", "0").replace("%", ""));
+      double left = CssUnitParser.parsePx(getAttribute("padding-left", "").replace("%", ""), padding[3]);
+      double right = CssUnitParser.parsePx(getAttribute("padding-right", "").replace("%", ""), padding[1]);
+      return containerWidth - left - right - box.borderLeftWidth() - box.borderRightWidth();
+    }
     return containerWidth - box.paddingLeft() - box.paddingRight() - box.borderLeftWidth() - box.borderRightWidth();
   }
 
@@ -66,7 +74,7 @@ public class MjSection extends AbstractSectionComponent {
 
   @Override
   public String render() {
-    if (renderContext.isInsideWrapper()) {
+    if (renderContext.isInsideWrapper() && !hasBackgroundUrl()) {
       return renderInsideWrapper();
     }
     boolean isFullWidth = "full-width".equals(getAttribute("full-width"));
@@ -87,7 +95,7 @@ public class MjSection extends AbstractSectionComponent {
   private String renderNormal() {
     String bgUrl = getAttribute("background-url", "");
     String bgColor = getAttribute("background-color");
-    String vmlRect = hasBackgroundUrl() ? buildVmlRect(globalContext.metadata().getContainerWidth() + "px", bgUrl,
+    String vmlRect = hasBackgroundUrl() ? buildVmlRect((int) renderContext.getContainerWidth() + "px", bgUrl,
       bgColor) : "";
     return renderNormalScaffold(vmlRect, renderColumnChildren(), getAttribute("css-class", ""));
   }
@@ -104,11 +112,9 @@ public class MjSection extends AbstractSectionComponent {
 
     HtmlBuilder html = new HtmlBuilder();
     String style = "margin:0px auto;max-width:" + wrapperInnerWidth + "px;";
-    if (!renderContext.isFirst() && node.getParent() != null) {
-      String gap = AttributeResolver.resolve(node.getParent(), "gap", globalContext, Map.of());
-      if (gap != null && !gap.isEmpty()) {
-        style += "margin-top:" + escapeAttr(gap) + ";";
-      }
+    String gap = wrapperGap();
+    if (!gap.isEmpty()) {
+      style += "margin-top:" + escapeAttr(gap) + ";";
     }
     html.wrap("div", attrs("class", escapeAttr(getCssClass()), "style", style),
       () -> html.wrap("table", tableAttrs,
@@ -151,12 +157,12 @@ public class MjSection extends AbstractSectionComponent {
     String outerStyle = hasBackgroundUrl() ? buildBgImageTableStyle() : backgroundStyles + "width:100%;";
 
     var outerTableMap = new LinkedHashMap<>(HtmlBuilder.PRESENTATION_TABLE_ATTRS);
-    outerTableMap.put("align", "center");
+    String leading = attrs("align", "center", "class", escapeAttr(getCssClass()));
     if (hasBackgroundUrl()) {
       outerTableMap.put("background", escapeAttr(getAttribute("background-url", "")));
     }
     outerTableMap.put("style", outerStyle);
-    return attrs(outerTableMap);
+    return leading + attrs(outerTableMap);
   }
 
   /**
@@ -167,7 +173,7 @@ public class MjSection extends AbstractSectionComponent {
    * @param html the {@code HtmlBuilder} instance used to construct the HTML and VML output
    */
   private void renderFullWidthContent(HtmlBuilder html) {
-    int containerWidth = globalContext.metadata().getContainerWidth();
+    int containerWidth = (int) renderContext.getContainerWidth();
     String bgColor = getAttribute("background-color");
     boolean hasBg = bgColor != null && !bgColor.isEmpty();
     boolean hasBgUrl = hasBackgroundUrl();
@@ -180,7 +186,7 @@ public class MjSection extends AbstractSectionComponent {
       }
       html.rawVerbatim(MsoHelper.msoTableOpening(
         containerWidth, escapeAttr(getCssClass()),
-        hasBg ? escapeAttr(bgColor) : null, MsoHelper.MSO_TD_STYLE));
+        hasBg ? escapeAttr(bgColor) : null, MsoHelper.MSO_TD_STYLE, escapeAttr(wrapperGap())));
     });
 
     // Inner content table
@@ -194,7 +200,12 @@ public class MjSection extends AbstractSectionComponent {
           () -> html.wrap("td", attrs("style", buildInnerTdStyle()),
             () -> html.rawVerbatim(renderColumnChildren())))));
 
-    html.wrap("div", attrs("style", "margin:0px auto;max-width:" + containerWidth + "px;"), () -> {
+    String style = "margin:0px auto;max-width:" + containerWidth + "px;";
+    String gap = wrapperGap();
+    if (!gap.isEmpty()) {
+      style += "margin-top:" + escapeAttr(gap) + ";";
+    }
+    html.wrap("div", attrs("style", style), () -> {
       if (hasBgUrl) {
         html.wrap("div", attrs("style", "line-height:0;font-size:0;"), innerTable);
       } else {
@@ -242,25 +253,17 @@ public class MjSection extends AbstractSectionComponent {
       .renderSection(getContentWidth(), this::openColumnCell);
   }
 
-  private String openColumnCell(MjmlNode col, double width) {
+  private String openColumnCell(MjmlNode col, double width, ColumnGutter gutter) {
+    if ("mj-column".equals(col.getTagName()) && globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
+      width = Math.round(width);
+    }
     String cssClass = col.getAttribute("css-class", "");
     String outlookClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
-    String alignment = "mj-group".equals(col.getTagName()) ? "" : "vertical-align:" + escapeAttr(col.getAttribute(
-      "vertical-align", "top")) + ";";
+    String vertical = AttributeResolver.resolve(col, "vertical-align", globalContext,
+      "mj-group".equals(col.getTagName()) ? Map.of() : Map.of("vertical-align", "top"));
+    String alignment = vertical == null || vertical.isEmpty() ? "" : "vertical-align:" + escapeAttr(vertical) + ";";
     return "<td class=\"" + escapeAttr(outlookClass) + "\" style=\"" + alignment
-      + "width:" + CssUnitParser.formatPxWidth(width) + "px;\" >";
-  }
-
-  @Override
-  protected void addInnerTdBorderStyles(Map<String, String> styles) {
-    addBorderStyles(styles, "border", "border-bottom", "border-left", "border-right", "border-top");
-  }
-
-  @Override
-  protected void addInnerTdPaddingOverrides(Map<String, String> styles) {
-    addIfPresent(styles, "padding-bottom");
-    addIfPresent(styles, "padding-left");
-    addIfPresent(styles, "padding-right");
-    addIfPresent(styles, "padding-top");
+      + "width:" + CssUnitParser.formatPxWidth(width) + "px;"
+      + (gutter == null ? "" : "padding:" + gutter.outlookPadding() + ";") + "\" >";
   }
 }

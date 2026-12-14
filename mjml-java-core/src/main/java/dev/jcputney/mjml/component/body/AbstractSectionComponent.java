@@ -3,6 +3,7 @@ package dev.jcputney.mjml.component.body;
 
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
+import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -74,11 +75,9 @@ public abstract class AbstractSectionComponent extends BodyComponent {
   protected String resolveBackgroundPosition() {
     String posX = getAttribute("background-position-x", "");
     String posY = getAttribute("background-position-y", "");
-    if (!posX.isEmpty() && !posY.isEmpty()) {
-      return posX + " " + posY;
-    }
-    String pos = getAttribute("background-position", "top center");
-    return BackgroundPositionHelper.normalize(pos);
+    String pos = BackgroundPositionHelper.normalize(getAttribute("background-position", "top center"));
+    String[] axes = pos.split(" ", 2);
+    return (posX.isEmpty() ? axes[0] : posX) + " " + (posY.isEmpty() ? axes[1] : posY);
   }
 
   /**
@@ -102,12 +101,22 @@ public abstract class AbstractSectionComponent extends BodyComponent {
    */
   protected String buildBgImageDivStyle() {
     String bgPosition = resolveBackgroundPosition();
-    return buildStyle(BackgroundCssHelper.buildBgImageDivStyleMap(
+    var styles = BackgroundCssHelper.buildBgImageDivStyleMap(
       buildBackgroundCss(),
       bgPosition,
       getAttribute("background-repeat", "repeat"),
       getAttribute("background-size", "auto"),
-      globalContext.metadata().getContainerWidth()));
+      (int) renderContext.getContainerWidth());
+    styles.put("margin-top", escapeAttr(wrapperGap()));
+    return buildStyle(styles);
+  }
+
+  protected String wrapperGap() {
+    if (!renderContext.isInsideWrapper() || renderContext.isFirst() || node.getParent() == null) {
+      return "";
+    }
+    String gap = AttributeResolver.resolve(node.getParent(), "gap", globalContext, Map.of());
+    return gap == null ? "" : gap;
   }
 
   /**
@@ -174,18 +183,8 @@ public abstract class AbstractSectionComponent extends BodyComponent {
     return buildStyle(styles);
   }
 
-  /**
-   * Adds border styles to the inner td style map. Default implementation adds only the "border"
-   * attribute if non-empty and not "none". Subclasses can override to use the full
-   * addBorderStyles() helper.
-   *
-   * @param styles the mutable style map to add border properties to
-   */
   protected void addInnerTdBorderStyles(Map<String, String> styles) {
-    String border = getAttribute("border", "");
-    if (!border.isEmpty() && !"none".equals(border)) {
-      styles.put("border", border);
-    }
+    addBorderStyles(styles, "border", "border-bottom", "border-left", "border-right", "border-top");
   }
 
   /**
@@ -198,12 +197,15 @@ public abstract class AbstractSectionComponent extends BodyComponent {
   }
 
   /**
-   * Adds individual padding overrides. Default is no-op.
+   * Adds individual padding overrides in CSS property order.
    *
    * @param styles the mutable style map to add padding overrides to
    */
   protected void addInnerTdPaddingOverrides(Map<String, String> styles) {
-    // Subclasses may override
+    addIfPresent(styles, "padding-bottom");
+    addIfPresent(styles, "padding-left");
+    addIfPresent(styles, "padding-right");
+    addIfPresent(styles, "padding-top");
   }
 
   /**
@@ -217,7 +219,7 @@ public abstract class AbstractSectionComponent extends BodyComponent {
    * @return the rendered HTML scaffold string
    */
   protected String renderNormalScaffold(String vmlRect, String innerContent, String outerDivClass) {
-    int containerWidth = globalContext.metadata().getContainerWidth();
+    int containerWidth = (int) renderContext.getContainerWidth();
     String bgColor = getAttribute("background-color");
     boolean hasBg = bgColor != null && !bgColor.isEmpty();
     boolean hasBgUrl = hasBackgroundUrl();
@@ -231,7 +233,7 @@ public abstract class AbstractSectionComponent extends BodyComponent {
         containerWidth,
         escapeAttr(getCssClass()),
         hasBg ? escapeAttr(bgColor) : null,
-        MsoHelper.MSO_TD_STYLE));
+        MsoHelper.MSO_TD_STYLE, escapeAttr(wrapperGap())));
       if (hasBgUrl) {
         html.rawVerbatim(vmlRect);
       }
@@ -249,7 +251,7 @@ public abstract class AbstractSectionComponent extends BodyComponent {
       bgTableMap.put("background", escapeAttr(bgUrl));
       bgTableMap.put("style", buildBgImageTableStyle());
 
-      html.wrap("div", attrs("style", buildBgImageDivStyle()),
+      html.wrap("div", attrIf("class", escapeAttr(outerDivClass)) + attrs("style", buildBgImageDivStyle()),
         () -> html.wrap("div", attrs("style", "line-height:0;font-size:0;"),
           () -> html.wrap("table", attrs(bgTableMap), tableBody)));
       html.mso("</v:textbox></v:rect>" + MsoHelper.msoTableClosing());
@@ -281,7 +283,7 @@ public abstract class AbstractSectionComponent extends BodyComponent {
       styles.put("background-color", bgColor);
     }
     styles.put("margin", "0px auto");
-    styles.put("max-width", globalContext.metadata().getContainerWidth() + "px");
+    styles.put("max-width", (int) renderContext.getContainerWidth() + "px");
     String borderRadius = getAttribute("border-radius", "");
     if (!borderRadius.isEmpty()) {
       styles.put("border-radius", borderRadius);

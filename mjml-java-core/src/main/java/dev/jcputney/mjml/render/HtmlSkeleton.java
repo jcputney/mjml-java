@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.render;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.StyleContext.FontDef;
 import dev.jcputney.mjml.context.StyleContext.MediaQuery;
@@ -21,6 +22,27 @@ public final class HtmlSkeleton {
   private static final int MSO_PIXELS_PER_INCH = 96;
 
   private HtmlSkeleton() {
+  }
+
+  private static void appendColumnRules(StringBuilder sb, GlobalContext ctx, MediaQuery[] queries,
+    String indent, String prefix) {
+    for (int i = 0; i < queries.length; i++) {
+      MediaQuery query = queries[i];
+      String width = sanitizeCssValue(query.widthValue()) + query.widthUnit();
+      sb.append(indent).append(prefix).append('.').append(sanitizeClassName(query.className()));
+      if (ctx.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
+        sb.append(" { width:").append(width).append(" !important; max-width: ").append(width).append("; }\n");
+      } else {
+        sb.append(" {\n").append(indent).append("  width: ").append(width).append(" !important;\n");
+        sb.append(indent).append("  max-width: ").append(width).append(";\n").append(indent).append("}\n");
+        if (i < queries.length - 1) {
+          sb.append("\n");
+        }
+      }
+    }
+    ctx.styles().getGutterPaddings().forEach((name, padding) -> sb.append(indent).append(prefix).append('.').append(
+      sanitizeClassName(name))
+      .append(" { padding: ").append(padding.replaceAll("[^0-9px.% ]", "")).append(" !important; }\n"));
   }
 
   /**
@@ -127,6 +149,10 @@ public final class HtmlSkeleton {
       sb.append("  </style>\n");
     }
 
+    for (String raw : ctx.metadata().getHeadRaw()) {
+      sb.append(raw).append("\n");
+    }
+
     // Head comments (preserved from MJML source)
     for (String comment : ctx.metadata().getHeadComments()) {
       // Strip -- sequences to prevent HTML comment injection
@@ -138,7 +164,14 @@ public final class HtmlSkeleton {
     sb.append("\n");
 
     // Body
-    sb.append("<body style=\"word-spacing:normal;");
+    sb.append("<body");
+    if (!ctx.metadata().getBodyId().isEmpty()) {
+      sb.append(" id=\"").append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBodyId())).append('"');
+    }
+    if (!ctx.metadata().getBodyClass().isEmpty()) {
+      sb.append(" class=\"").append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBodyClass())).append('"');
+    }
+    sb.append(" style=\"word-spacing:normal;");
     String bodyBgColor = ctx.metadata().getBodyBackgroundColor();
     if (bodyBgColor != null && !bodyBgColor.isEmpty()) {
       sb.append("background-color:")
@@ -238,21 +271,7 @@ public final class HtmlSkeleton {
     sb.append("    @media only screen and (min-width:")
       .append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBreakpoint()))
       .append(") {\n");
-    for (int i = 0; i < queryArr.length; i++) {
-      MediaQuery query = queryArr[i];
-      String unit = query.widthUnit().isEmpty() ? "" : query.widthUnit();
-      String safeWidth = sanitizeCssValue(query.widthValue());
-      sb.append("      .").append(sanitizeClassName(query.className())).append(" {\n");
-      sb.append("        width: ").append(safeWidth).append(unit).append(" !important;\n");
-      sb.append("        max-width: ")
-        .append(safeWidth)
-        .append(unit)
-        .append(";\n");
-      sb.append("      }\n");
-      if (i < queryArr.length - 1) {
-        sb.append("\n");
-      }
-    }
+    appendColumnRules(sb, ctx, queryArr, "      ", "");
     sb.append("    }\n");
     sb.append("\n");
     sb.append("  </style>\n");
@@ -261,23 +280,7 @@ public final class HtmlSkeleton {
     sb.append("  <style media=\"screen and (min-width:")
       .append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBreakpoint()))
       .append(")\">\n");
-    for (int i = 0; i < queryArr.length; i++) {
-      MediaQuery query = queryArr[i];
-      String unit = query.widthUnit().isEmpty() ? "" : query.widthUnit();
-      String safeWidth = sanitizeCssValue(query.widthValue());
-      sb.append("    .moz-text-html .")
-        .append(sanitizeClassName(query.className()))
-        .append(" {\n");
-      sb.append("      width: ").append(safeWidth).append(unit).append(" !important;\n");
-      sb.append("      max-width: ")
-        .append(safeWidth)
-        .append(unit)
-        .append(";\n");
-      sb.append("    }\n");
-      if (i < queryArr.length - 1) {
-        sb.append("\n");
-      }
-    }
+    appendColumnRules(sb, ctx, queryArr, "    ", ".moz-text-html ");
     sb.append("\n");
     sb.append("  </style>\n");
   }

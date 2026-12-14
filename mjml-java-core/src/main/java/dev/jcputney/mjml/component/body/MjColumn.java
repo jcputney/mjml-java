@@ -65,16 +65,21 @@ public class MjColumn extends BodyComponent {
 
   @Override
   public String render() {
+    return render(null);
+  }
+
+  String render(ColumnGutter gutter) {
     double columnWidth = renderContext.getContainerWidth();
-    String widthSpec = renderContext.getColumnWidthSpec();
+    String widthSpec = gutter == null ? renderContext.getColumnWidthSpec() : gutter.widthSpec();
     String responsiveClass = buildResponsiveClass(widthSpec);
 
     String cssClass = getAttribute("css-class", "");
     String divClass =
-      responsiveClass + " mj-outlook-group-fix" + (cssClass.isEmpty() ? "" : " " + escapeAttr(cssClass));
+      responsiveClass + (gutter == null ? "" : " " + gutter.className()) + " mj-outlook-group-fix" + (cssClass
+        .isEmpty() ? "" : " " + escapeAttr(cssClass));
 
     HtmlBuilder html = new HtmlBuilder();
-    html.wrap("div", attrs("class", divClass, "style", buildOuterStyle()), () -> {
+    html.wrap("div", attrs("class", divClass, "style", buildOuterStyle(gutter)), () -> {
       if (hasGutter()) {
         var outerAttrs = new LinkedHashMap<>(HtmlBuilder.PRESENTATION_TABLE_ATTRS);
         if (hasBorderRadius()) {
@@ -97,6 +102,9 @@ public class MjColumn extends BodyComponent {
     });
 
     registerMediaQuery(responsiveClass, widthSpec);
+    if (gutter != null && !renderContext.isInsideGroup()) {
+      globalContext.styles().addGutterPadding(gutter.className(), gutter.desktopPadding());
+    }
 
     return html.toString();
   }
@@ -140,6 +148,10 @@ public class MjColumn extends BodyComponent {
     var children = node.getChildren();
     for (int i = 0; i < children.size(); i++) {
       MjmlNode child = children.get(i);
+      if ("#comment".equals(child.getTagName())) {
+        html.line("<!-- " + child.getTextContent().trim().replace("--", "") + " -->");
+        continue;
+      }
       if (child.getTagName().startsWith("#")) {
         continue;
       }
@@ -178,7 +190,7 @@ public class MjColumn extends BodyComponent {
    *
    * @return a string representing the CSS styles for the outer container
    */
-  private String buildOuterStyle() {
+  private String buildOuterStyle(ColumnGutter gutter) {
     Map<String, String> styles = new LinkedHashMap<>();
     styles.put("font-size", "0px");
     styles.put("text-align", "left");
@@ -186,7 +198,10 @@ public class MjColumn extends BodyComponent {
     styles.put("display", "inline-block");
     styles.put("vertical-align", getAttribute("vertical-align", "top"));
     // Inside a group, use the actual percentage width; otherwise always 100%
-    if (renderContext.isInsideGroup()) {
+    if (gutter != null) {
+      styles.put("width", renderContext.isInsideGroup() ? gutter.groupWidth() : "100%");
+      styles.put("padding", renderContext.isInsideGroup() ? gutter.desktopPadding() : gutter.mobilePadding());
+    } else if (renderContext.isInsideGroup()) {
       String widthSpec = renderContext.getColumnWidthSpec();
       if (widthSpec != null && !widthSpec.endsWith("px")) {
         styles.put("width", widthSpec + "%");
@@ -259,7 +274,7 @@ public class MjColumn extends BodyComponent {
     addBorderStyles(styles, "border", "border-bottom", "border-left", "border-right", "border-top");
     addIfPresent(styles, "border-radius");
     styles.put("vertical-align", getAttribute("vertical-align", "top"));
-    if (hasBorderRadius()) {
+    if (hasBorderRadius() || (!hasGutter() && !getAttribute("inner-border-radius", "").isEmpty())) {
       styles.put("border-collapse", "separate");
     }
     return styles;

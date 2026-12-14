@@ -44,7 +44,7 @@ public class MjButton extends BodyComponent {
     Map.entry("padding", "10px 25px"),
     Map.entry("rel", ""),
     Map.entry("title", ""),
-    Map.entry("text-align", "center"),
+    Map.entry("text-align", ""),
     Map.entry("text-decoration", "none"),
     Map.entry("text-transform", "none"),
     Map.entry("target", "_blank"),
@@ -75,11 +75,14 @@ public class MjButton extends BodyComponent {
     String verticalAlign = getAttribute("vertical-align", "middle");
     Map<String, String> tdStyles = new LinkedHashMap<>();
     tdStyles.put("border", getAttribute("border", "none"));
-    addBorderStyles(tdStyles, "border-bottom", "border-left", "border-right", "border-top");
+    addBorderStyles(tdStyles, "border-bottom", "border-left");
     tdStyles.put("border-radius", borderRadius);
+    addBorderStyles(tdStyles, "border-right", "border-top");
     tdStyles.put("cursor", "auto");
     addIfPresent(tdStyles, "font-style");
+    addIfPresent(tdStyles, "height");
     tdStyles.put("mso-padding-alt", innerPadding);
+    addIfPresent(tdStyles, "text-align");
     tdStyles.put("background", backgroundColor);
 
     String innerTableStyle = buildStyle(tdStyles);
@@ -140,10 +143,12 @@ public class MjButton extends BodyComponent {
             if (hasHref) {
               var anchorAttrMap = new LinkedHashMap<String, String>();
               anchorAttrMap.put("href", escapeHref(href));
+              anchorAttrMap.put("name", escapeAttr(getAttribute("name")));
               anchorAttrMap.put("rel", escapeAttr(getAttribute("rel", "")));
+              anchorAttrMap.put("title", escapeAttr(getAttribute("title")));
               anchorAttrMap.put("style", anchorStyle);
               anchorAttrMap.put("target", escapeAttr(getAttribute("target", "_blank")));
-              html.openInline("a", attrs(anchorAttrMap))
+              html.openInline("a", HtmlBuilder.unsortedAttrs(anchorAttrMap))
                 .text(" " + sanitizeContent(buttonContent) + " ")
                 .closeInlineLn("a");
             } else {

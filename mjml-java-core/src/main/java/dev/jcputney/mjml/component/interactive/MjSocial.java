@@ -66,7 +66,8 @@ public class MjSocial extends BodyComponent {
     String mode = getAttribute("mode", "horizontal");
     String align = getAttribute("align", "center");
 
-    List<MjmlNode> elements = node.getChildrenByTag("mj-social-element");
+    List<MjmlNode> elements = node.getChildren().stream().filter(child -> "mj-social-element".equals(child.getTagName())
+      || "mj-raw".equals(child.getTagName())).toList();
     if (elements.isEmpty()) {
       return "";
     }
@@ -83,27 +84,19 @@ public class MjSocial extends BodyComponent {
   }
 
   private void renderHorizontal(HtmlBuilder html, List<MjmlNode> elements, String align) {
-    html.mso(() -> {
-      html.open("table", attrs("align", align, "border", "0", "cellpadding", "0", "cellspacing", "0", "role",
-        "presentation") + " ");
-      html.open("tr");
-      html.open("td");
-    });
-
+    OutlookRow row = new OutlookRow(html, "<table" + attrs("align", escapeAttr(align), "border", "0",
+      "cellpadding", "0", "cellspacing", "0", "role", "presentation") + " >");
     for (int i = 0; i < elements.size(); i++) {
       MjmlNode elem = elements.get(i);
       RenderContext childContext = renderContext.withPosition(i, i == 0, i == elements.size() - 1);
       BaseComponent component = registry.createComponent(elem, globalContext, childContext);
       if (component instanceof MjSocialElement socialElement) {
-        html.rawVerbatim(socialElement.renderHorizontal(this));
-      }
-
-      if (i < elements.size() - 1) {
-        html.mso("</td><td>");
+        row.cell("<td>", socialElement.renderHorizontal(this));
+      } else if (component instanceof BodyComponent raw) {
+        row.raw(raw.render());
       }
     }
-
-    html.mso("</td></tr></table>");
+    row.close();
   }
 
   private void renderVertical(HtmlBuilder html, List<MjmlNode> elements, String align) {
@@ -116,6 +109,8 @@ public class MjSocial extends BodyComponent {
           BaseComponent component = registry.createComponent(elem, globalContext, childContext);
           if (component instanceof MjSocialElement socialElement) {
             html.rawVerbatim(socialElement.renderVertical(this));
+          } else if (component instanceof BodyComponent raw) {
+            html.rawVerbatim(raw.render());
           }
         }
       }));

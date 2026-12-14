@@ -51,16 +51,22 @@ public class MjNavbarLink extends BodyComponent {
     return DEFAULTS;
   }
 
+  String paddingStyle() {
+    return buildStyle(orderedMap("padding", getAttribute("padding"), "padding-top", getAttribute("padding-top"),
+      "padding-right", getAttribute("padding-right"), "padding-bottom", getAttribute("padding-bottom"),
+      "padding-left", getAttribute("padding-left")));
+  }
+
   @Override
   public String render() {
     String rawHref = getAttribute("href", "#");
     // Prepend base-url from parent mj-navbar if present
     String baseUrl = resolveParentAttr("base-url", "");
-    if (!baseUrl.isEmpty() && !rawHref.startsWith("http") && !rawHref.startsWith("#")) {
+    if (!baseUrl.isEmpty()) {
       rawHref = baseUrl + rawHref;
     }
     String href = sanitizeHref(rawHref);
-    String padding = getAttribute("padding", "15px 10px");
+
 
     Map<String, String> anchorStyles = new LinkedHashMap<>();
     anchorStyles.put("display", "inline-block");
@@ -73,7 +79,7 @@ public class MjNavbarLink extends BodyComponent {
     anchorStyles.put("line-height", getAttribute("line-height", "22px"));
     anchorStyles.put("text-decoration", getAttribute("text-decoration", "none"));
     anchorStyles.put("text-transform", getAttribute("text-transform", "uppercase"));
-    anchorStyles.put("padding", padding);
+
 
     String rel = getAttribute("rel", "");
     String target = getAttribute("target", "");
@@ -87,7 +93,7 @@ public class MjNavbarLink extends BodyComponent {
       attrs("class", "mj-link", "href", escapeHref(href))
         + attrIf("rel", escapeAttr(rel))
         + attrs("target", escapeAttr(target), "name", escapeAttr(getAttribute("name")), "style", buildStyle(
-          anchorStyles)));
+          anchorStyles) + paddingStyle()));
     html.text(" " + sanitizeContent(node.getInnerHtml().trim()) + " ");
     html.closeInline("a");
 

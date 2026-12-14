@@ -2,7 +2,7 @@
 
 **Pure Java MJML-to-HTML renderer with zero external dependencies.**
 
-MJML for Java is a complete Java implementation of the [MJML v4](https://mjml.io/) email framework. It converts MJML markup into responsive, email-client-compatible HTML without requiring Node.js, a JavaScript runtime, or any external dependencies beyond the JDK standard library. The library implements all 31 standard MJML components and includes a built-in CSS inlining engine.
+MJML for Java is a Java renderer for [MJML](https://mjml.io/). It converts MJML markup into responsive, email-client-compatible HTML without requiring Node.js, a JavaScript runtime, or any external dependencies beyond the JDK standard library. The library implements all 31 standard MJML components and includes a built-in CSS inlining engine.
 
 ## Quick Links
 
@@ -15,7 +15,7 @@ MJML for Java is a complete Java implementation of the [MJML v4](https://mjml.io
 
 ## Key Features
 
-- All 31 MJML v4 components supported
+- All 31 MJML components supported. Version 2.x defaults to MJML 5 and offers MJML 4 compatibility.
 - Zero runtime dependencies (JDK 17+ only)
 - JPMS module: `dev.jcputney.mjml`
 - Thread-safe rendering API
@@ -39,13 +39,13 @@ MJML for Java is a complete Java implementation of the [MJML v4](https://mjml.io
 <dependency>
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-core</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.0.6</version>
 </dependency>
 ```
 
 **Gradle:**
 ```groovy
-implementation 'dev.jcputney:mjml-java-core:1.0.1-SNAPSHOT'
+implementation 'dev.jcputney:mjml-java-core:1.0.6'
 ```
 
 ## Minimal Example

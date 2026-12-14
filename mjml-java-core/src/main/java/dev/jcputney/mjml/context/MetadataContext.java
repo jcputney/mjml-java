@@ -19,12 +19,15 @@ import java.util.List;
  */
 public class MetadataContext {
 
+  private final List<String> headRaw = new ArrayList<>();
   private final List<String> headComments = new ArrayList<>();
   private final List<String> fileStartContent = new ArrayList<>();
   private String title = "";
   private String previewText = "";
   private String breakpoint = "480px";
   private int containerWidth = MjmlConfiguration.DEFAULT_CONTAINER_WIDTH;
+  private String bodyId = "";
+  private String bodyClass = "";
   private String bodyBackgroundColor = "";
 
   /**
@@ -177,5 +180,35 @@ public class MetadataContext {
    */
   public List<String> getFileStartContent() {
     return Collections.unmodifiableList(fileStartContent);
+  }
+
+  /** Adds rendered mj-raw content from the head. */
+  public void addHeadRaw(String html) {
+    headRaw.add(html);
+  }
+
+  /** @return rendered raw elements in document order */
+  public List<String> getHeadRaw() {
+    return Collections.unmodifiableList(headRaw);
+  }
+
+  /** @return the HTML body identifier */
+  public String getBodyId() {
+    return bodyId;
+  }
+
+  /** Sets the HTML body identifier. */
+  public void setBodyId(String bodyId) {
+    this.bodyId = bodyId;
+  }
+
+  /** @return the CSS class applied to the HTML body in MJML 5 */
+  public String getBodyClass() {
+    return bodyClass;
+  }
+
+  /** Sets the CSS class on the HTML body. */
+  public void setBodyClass(String bodyClass) {
+    this.bodyClass = bodyClass;
   }
 }

@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.component.interactive;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.GlobalContext;
@@ -43,7 +44,7 @@ public class MjHero extends BodyComponent {
     Map.entry("inner-padding-left", ""),
     Map.entry("inner-padding-right", ""),
     Map.entry("inner-padding-top", ""),
-    Map.entry("mode", "fluid-height"),
+    Map.entry("mode", "fixed-height"),
     Map.entry("padding", "0px"),
     Map.entry("padding-bottom", ""),
     Map.entry("padding-left", ""),
@@ -59,10 +60,6 @@ public class MjHero extends BodyComponent {
     this.registry = registry;
   }
 
-  private static int parsePaddingPart(String padding, int index) {
-    return (int) CssUnitParser.parseShorthand(padding)[index];
-  }
-
   @Override
   public String getTagName() {
     return "mj-hero";
@@ -75,7 +72,7 @@ public class MjHero extends BodyComponent {
 
   @Override
   public String render() {
-    String mode = getAttribute("mode", "fluid-height");
+    String mode = getAttribute("mode", "fixed-height");
     if ("fixed-height".equals(mode)) {
       return renderFixedHeight();
     }
@@ -88,19 +85,17 @@ public class MjHero extends BodyComponent {
    */
   private String renderFixedHeight() {
     String height = getAttribute("height", "");
-    String padding = getAttribute("padding", "0px");
 
     // Compute inner height: declared height - top padding - bottom padding
     int innerHeight = 0;
     if (!height.isEmpty()) {
-      int paddingTop = parsePaddingPart(padding, 0);
-      int paddingBottom = parsePaddingPart(padding, 2);
+      int paddingTop = layoutPadding("padding-top", 0);
+      int paddingBottom = layoutPadding("padding-bottom", 2);
       int h = CssUnitParser.parseIntPx(height);
       innerHeight = Math.max(0, h - paddingTop - paddingBottom);
     }
 
-    // v:image uses the declared height
-    return renderHero(height, innerHeight, null);
+    return renderHero(getAttribute("background-height", ""), innerHeight, null);
   }
 
   /**
@@ -177,15 +172,19 @@ public class MjHero extends BodyComponent {
 
     appendContentTd(html, backgroundUrl, backgroundColor, backgroundPosition, padding, verticalAlign, innerHeight);
 
+    int childWidth = containerWidth
+      - layoutPadding("padding-left", 3)
+      - layoutPadding("padding-right", 1);
+    int innerWidth = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? childWidth : containerWidth;
     // MSO inner table — style="" must be present
     html.mso(() -> {
       html.open("table", attrs("border", "0", "cellpadding", "0", "cellspacing", "0",
-        "style", "width:" + containerWidth + "px;", "width", String.valueOf(containerWidth)) + " ");
+        "style", "width:" + innerWidth + "px;", "width", String.valueOf(innerWidth)) + " ");
       html.open("tr");
-      html.open("td", attrs("style", ""));
+      html.open("td", attrs("style", innerCellStyle()));
     });
 
-    appendHeroContent(html);
+    appendHeroContent(html, renderContext.withWidth(childWidth));
 
     html.raw(MsoHelper.msoConditionalTableClosing());
 
@@ -206,16 +205,22 @@ public class MjHero extends BodyComponent {
   }
 
   private void appendVmlImage(HtmlBuilder html, String backgroundUrl, String vImageHeight, int containerWidth) {
-    if (!backgroundUrl.isEmpty()) {
-      String heightStyle = vImageHeight.isEmpty() ? "" : "height:" + escapeAttr(vImageHeight) + ";";
-      html.rawVerbatim("<v:image style=\"border:0;"
-        + heightStyle
-        + "mso-position-horizontal:center;position:absolute;top:0;width:"
-        + containerWidth
-        + "px;z-index:-3;\" src=\""
-        + escapeAttr(backgroundUrl)
-        + "\" xmlns:v=\"urn:schemas-microsoft-com:vml\" />");
+    String heightStyle = vImageHeight.isEmpty() ? "" : "height:" + escapeAttr(vImageHeight) + ";";
+    String source = backgroundUrl.isEmpty() ? "" : " src=\"" + escapeAttr(backgroundUrl) + "\"";
+    html.rawVerbatim("<v:image style=\"border:0;" + heightStyle
+      + "mso-position-horizontal:center;position:absolute;top:0;width:" + (getAttribute("background-width", "")
+        .isEmpty() ? containerWidth + "px" : escapeAttr(getAttribute("background-width")))
+      + ";z-index:-3;\"" + source + " xmlns:v=\"urn:schemas-microsoft-com:vml\" />");
+  }
+
+  // Both MJML versions use the numeric prefix for layout math, even for percentages.
+  // Leave the CSS units intact in the rendered padding declarations.
+  private int layoutPadding(String side, int index) {
+    String override = getAttribute(side, "");
+    if (!override.isEmpty()) {
+      return CssUnitParser.parseIntPx(override);
     }
+    return (int) CssUnitParser.parseShorthand(getAttribute("padding", "0").replace("%", ""))[index];
   }
 
   private void appendSpacerTd(HtmlBuilder html, String paddingPct) {
@@ -227,14 +232,16 @@ public class MjHero extends BodyComponent {
     String backgroundPosition, String padding, String verticalAlign, int innerHeight) {
     Map<String, String> tdStyles = new LinkedHashMap<>();
     tdStyles.put("background", buildBackgroundValue(backgroundUrl, backgroundColor, backgroundPosition));
-    if (backgroundUrl != null && !backgroundUrl.isEmpty()) {
-      tdStyles.put("background-position", backgroundPosition);
-      tdStyles.put("background-repeat", "no-repeat");
-    }
+    tdStyles.put("background-position", backgroundPosition);
+    tdStyles.put("background-repeat", "no-repeat");
     addIfPresent(tdStyles, "border-radius");
     tdStyles.put("padding", padding);
+    addIfPresent(tdStyles, "padding-top");
+    addIfPresent(tdStyles, "padding-left");
+    addIfPresent(tdStyles, "padding-right");
+    addIfPresent(tdStyles, "padding-bottom");
     tdStyles.put("vertical-align", verticalAlign);
-    if (innerHeight > 0) {
+    if ("fixed-height".equals(getAttribute("mode"))) {
       tdStyles.put("height", innerHeight + "px");
     }
 
@@ -243,14 +250,20 @@ public class MjHero extends BodyComponent {
       tdAttrMap.put("background", escapeAttr(backgroundUrl));
     }
     tdAttrMap.put("style", buildStyle(tdStyles));
-    if (innerHeight > 0) {
+    if ("fixed-height".equals(getAttribute("mode"))) {
       tdAttrMap.put("height", String.valueOf(innerHeight));
     }
     html.open("td", attrs(tdAttrMap, "height"));
   }
 
-  private void appendHeroContent(HtmlBuilder html) {
-    String divAttrs = attrs("class", "mj-hero-content", "style", "margin:0px auto;");
+  private void appendHeroContent(HtmlBuilder html, RenderContext childContext) {
+    var styles = orderedMap("background-color", getAttribute("inner-background-color"), "margin", "0px auto");
+    if (globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
+      for (String key : new String[] {"padding", "padding-top", "padding-left", "padding-right", "padding-bottom"}) {
+        addIfPresent(styles, key, "inner-" + key);
+      }
+    }
+    String divAttrs = attrs("class", "mj-hero-content", "style", buildStyle(styles));
     String tableAttrs = attrs("border", "0", "cellpadding", "0", "cellspacing", "0",
       "role", "presentation", "style", "width:100%;margin:0px;");
 
@@ -261,38 +274,40 @@ public class MjHero extends BodyComponent {
             () -> html.wrap("td", attrs("style", ""),
               () -> html.wrap("table", tableAttrs,
                 () -> html.wrap("tbody",
-                  () -> html.rawVerbatim(renderChildrenAsRows()))))))));
+                  () -> html.rawVerbatim(renderChildrenAsRows(childContext)))))))));
   }
 
-  private String renderChildrenAsRows() {
-    HtmlBuilder html = new HtmlBuilder();
+  private String innerCellStyle() {
+    return buildStyle(orderedMap(
+      "background-color", getAttribute("inner-background-color"),
+      "padding", getAttribute("inner-padding"),
+      "padding-top", getAttribute("inner-padding-top"),
+      "padding-left", getAttribute("inner-padding-left"),
+      "padding-right", getAttribute("inner-padding-right"),
+      "padding-bottom", getAttribute("inner-padding-bottom")));
+  }
 
+  private String renderChildrenAsRows(RenderContext childContext) {
+    HtmlBuilder html = new HtmlBuilder();
     for (MjmlNode child : node.getChildren()) {
-      if (child.getTagName().startsWith("#")) {
+      if (child.getTagName().startsWith("#")
+        || !(registry.createComponent(child, globalContext, childContext) instanceof BodyComponent component)) {
         continue;
       }
-
-      String rawPadding = child.getAttribute("padding");
-      String childPadding = (rawPadding == null || rawPadding.isEmpty()) ? "10px 25px" : rawPadding;
-
-      String rawAlign = child.getAttribute("align");
-      String align = (rawAlign == null || rawAlign.isEmpty()) ? "center" : rawAlign;
-
-      String tdStyle = "font-size:0px;padding:" + escapeAttr(childPadding) + ";word-break:break-word;";
-
-      html.wrap("tr",
-        () -> html.wrap("td", attrs("align", escapeAttr(align), "style", tdStyle), () -> {
-          var component = registry.createComponent(child, globalContext, renderContext);
-          if (component instanceof BodyComponent bodyComponent) {
-            String rendered = bodyComponent.render();
-            html.rawVerbatim(rendered);
-            if (!rendered.endsWith("\n")) {
-              html.newline();
-            }
-          }
-        }));
+      if ("mj-raw".equals(child.getTagName())) {
+        html.rawVerbatim(component.render());
+        continue;
+      }
+      String background = component.getAttribute("container-background-color");
+      String style = buildStyle(orderedMap("background", background, "font-size", "0px",
+        "padding", component.getAttribute("padding"), "padding-top", component.getAttribute("padding-top"),
+        "padding-right", component.getAttribute("padding-right"), "padding-bottom", component.getAttribute(
+          "padding-bottom"),
+        "padding-left", component.getAttribute("padding-left"), "word-break", "break-word"));
+      String attributes = attrs("align", escapeAttr(component.getAttribute("align")),
+        "background", escapeAttr(background), "class", escapeAttr(component.getAttribute("css-class")), "style", style);
+      html.wrap("tr", () -> html.wrap("td", attributes, () -> html.rawVerbatim(component.render())));
     }
-
     return html.toString();
   }
 

@@ -15,13 +15,52 @@ JAR and call `MjmlRenderer.render()`.
 ## Features
 
 - **Zero runtime dependencies** -- only the JDK standard library
-- **All 31 MJML components** -- full parity with MJML 4
+- **All 31 MJML components** with MJML 5 rendering and an MJML 4 compatibility option in 2.x
 - **Thread-safe static API** -- safe for concurrent use in web servers
 - **JPMS module** -- `dev.jcputney.mjml`
 - **Standalone CSS inliner** -- `CssInliner.inline()` works on any HTML
 - **`mj-include` support** -- with pluggable `IncludeResolver`
 - **Custom components** -- register your own tags via `ComponentFactory`
 - **Security defaults** -- output sanitization, input size limits, nesting depth limits
+
+## Upgrading to 2.x
+
+MJML for Java 2.x defaults to MJML 5. The 1.x releases use MJML 4.
+
+The version selector requires 2.x. If the installation examples still show 1.x,
+check out the 2.x source and run `mvn install` from the repository root with JDK 17
+or later. Use the project version from the root `pom.xml` (currently `2.0.0-SNAPSHOT`)
+for `mjml-java-core` and any `mjml-java-resolvers`, `mjml-java-spring` or
+`mjml-java-bom` dependencies. Gradle users building against this local version
+also need `mavenLocal()` in their repositories.
+
+To retain the earlier rendering rules when upgrading, pass a version to the renderer.
+
+```java
+import dev.jcputney.mjml.MjmlConfiguration;
+import dev.jcputney.mjml.MjmlRenderer;
+import dev.jcputney.mjml.MjmlVersion;
+
+var config = MjmlConfiguration.builder().mjmlVersion(MjmlVersion.V4).build();
+String html = MjmlRenderer.render(template, config).html();
+```
+
+With MJML for Java 2.x and Spring Boot, set `spring.mjml.version=V4`
+to select MJML 4 on the auto-configured `MjmlConfiguration` bean. Inject `MjmlService`
+and call `service.render(template)`, or inject the configuration and pass it to
+`MjmlRenderer.render(template, config)`. The one-argument static call
+`MjmlRenderer.render(template)` always uses library defaults. If you provide your
+own `MjmlConfiguration` bean, set `.mjmlVersion(MjmlVersion.V4)` on its builder
+because Spring skips the auto-configured bean.
+
+Both modes include rendering fixes, so even V4 output can differ from 1.x.
+For example, an unspecified `mj-spacer` height now defaults to `20px` and
+`mj-hero` defaults to `fixed-height`.
+
+Review templates that use section gutters, hero padding, social icon borders,
+carousel thumbnails, accordion controls or Outlook column widths. MJML 5 also
+moves the `mj-body` CSS class onto the HTML `body` and sets word spacing on the
+article wrapper, which can affect custom CSS selectors.
 
 ## Modules
 

@@ -19,7 +19,7 @@ public class MjAccordionText extends BodyComponent {
 
   private static final Map<String, String> DEFAULTS = Map.ofEntries(
     Map.entry("background-color", ""),
-    Map.entry("color", "#000000"),
+    Map.entry("color", ""),
     Map.entry("font-family", "Ubuntu, Helvetica, Arial, sans-serif"),
     Map.entry("font-size", "13px"),
     Map.entry("font-weight", ""),
@@ -48,7 +48,7 @@ public class MjAccordionText extends BodyComponent {
   @Override
   public String render() {
     String backgroundColor = getAttribute("background-color", "");
-    String color = getAttribute("color", "#000000");
+    String color = getAttribute("color", "");
     String fontFamily = node.getAttribute("font-family") != null ? getAttribute("font-family") : resolveAncestorAttr(
       "font-family", getAttribute("font-family"));
     String fontSize = getAttribute("font-size", "13px");
@@ -68,6 +68,7 @@ public class MjAccordionText extends BodyComponent {
       "font-size", fontSize,
       "font-family", fontFamily,
       "font-weight", getAttribute("font-weight"),
+      "letter-spacing", getAttribute("letter-spacing"),
       "line-height", lineHeight,
       "color", color,
       "padding", padding,

@@ -51,6 +51,7 @@ public class MjmlAutoConfiguration {
   @ConditionalOnMissingBean
   public MjmlConfiguration mjmlConfiguration(MjmlProperties properties, IncludeResolver includeResolver) {
     return MjmlConfiguration.builder()
+      .mjmlVersion(properties.getVersion())
       .language(properties.getLanguage())
       .direction(properties.getDirection())
       .sanitizeOutput(properties.isSanitizeOutput())

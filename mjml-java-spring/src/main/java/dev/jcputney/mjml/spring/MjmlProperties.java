@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.spring;
 
+import dev.jcputney.mjml.MjmlVersion;
 import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -11,6 +12,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  */
 @ConfigurationProperties(prefix = "spring.mjml")
 public class MjmlProperties {
+
+  /** Upstream MJML rendering rules. */
+  private MjmlVersion version = MjmlVersion.V5;
 
   /** HTML {@code lang} attribute used in rendered output. */
   private String language = "und";
@@ -40,6 +44,14 @@ public class MjmlProperties {
   private Boolean thymeleafEnabled;
 
   public MjmlProperties() {
+  }
+
+  public MjmlVersion getVersion() {
+    return version;
+  }
+
+  public void setVersion(MjmlVersion version) {
+    this.version = version;
   }
 
   public String getLanguage() {

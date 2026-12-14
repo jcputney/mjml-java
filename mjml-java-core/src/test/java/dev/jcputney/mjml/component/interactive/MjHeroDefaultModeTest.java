@@ -7,12 +7,11 @@ import dev.jcputney.mjml.MjmlRenderResult;
 import dev.jcputney.mjml.MjmlRenderer;
 import org.junit.jupiter.api.Test;
 
-/** Tests that mj-hero defaults to fluid-height mode, matching the official MJML spec. */
+/** Tests that mj-hero defaults to fixed-height mode, matching the official MJML spec. */
 class MjHeroDefaultModeTest {
 
   @Test
-  void defaultModeIsFluidHeight() {
-    // mj-hero without explicit mode should use fluid-height
+  void defaultModeIsFixedHeight() {
     String mjml =
       // language=MJML
       """
@@ -30,9 +29,9 @@ class MjHeroDefaultModeTest {
     assertNotNull(result);
     String html = result.html();
 
-    // In fluid-height mode, spacer tds with padding-bottom percentage are emitted
-    // for aspect-ratio preservation
-    assertTrue(html.contains("padding-bottom:"), "Fluid-height mode should include padding-bottom spacer tds");
+    assertFalse(html.contains("mso-padding-bottom-alt:0;"));
+    assertTrue(html.contains("vertical-align:top;height:0px;"));
+    assertEquals(MjmlRenderer.render(mjml.replace("<mj-hero ", "<mj-hero mode='fixed-height' ")).html(), html);
   }
 
   @Test

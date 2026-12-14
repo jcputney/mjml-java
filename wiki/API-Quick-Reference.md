@@ -43,6 +43,7 @@ Immutable configuration object. Create via `builder()` or use `defaults()`.
 |--------|---------|-------------|
 | `builder()` | `Builder` | Creates a new configuration builder |
 | `defaults()` | `MjmlConfiguration` | Returns a configuration with all defaults |
+| `getMjmlVersion()` | `MjmlVersion` | Rendering version in 2.x (default `V5`) |
 | `getLanguage()` | `String` | HTML `lang` attribute (default: `"und"`) |
 | `getDirection()` | `Direction` | Text direction enum: `LTR`, `RTL`, `AUTO` (default: `AUTO`) |
 | `getIncludeResolver()` | `IncludeResolver` | Resolver for `mj-include` paths (default: `null`) |
@@ -57,6 +58,7 @@ Immutable configuration object. Create via `builder()` or use `defaults()`.
 
 | Method | Returns | Description |
 |--------|---------|-------------|
+| `mjmlVersion(MjmlVersion)` | `Builder` | Select `MjmlVersion.V4` for MJML 4 compatibility in 2.x |
 | `language(String)` | `Builder` | Sets the HTML `lang` attribute |
 | `direction(String)` | `Builder` | Sets text direction (`"auto"`, `"ltr"`, `"rtl"`) |
 | `includeResolver(IncludeResolver)` | `Builder` | Sets the include resolver |

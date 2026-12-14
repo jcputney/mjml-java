@@ -66,6 +66,7 @@ public class MjTable extends BodyComponent {
     html.wrap("table",
       attrs("cellpadding", escapeAttr(getAttribute("cellpadding", "0")),
         "cellspacing", escapeAttr(spacing),
+        "role", escapeAttr(getAttribute("role")),
         "width", escapeAttr(htmlWidth),
         "border", "0",
         "style", tableStyle),

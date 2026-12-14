@@ -11,9 +11,6 @@ import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.render.DefaultFontRegistry;
 import dev.jcputney.mjml.util.HtmlBuilder;
-import dev.jcputney.mjml.util.MsoHelper;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -67,26 +64,15 @@ public class MjNavbar extends BodyComponent {
     String hamburger = getAttribute("hamburger", "");
     boolean hasHamburger = "hamburger".equals(hamburger);
 
+    // Upstream always emits the shared stylesheet, even for a links-only navbar.
+    String css = buildHamburgerCss();
+    if (!globalContext.styles().getComponentStyles().contains(css)) {
+      globalContext.styles().addComponentStyle(css);
+    }
     if (hasHamburger) {
-      globalContext.styles().addComponentStyle(buildHamburgerCss());
       // Register the hamburger icon font (ico-font-family may use a web font like Ubuntu)
       String icoFontFamily = getAttribute("ico-font-family", "Ubuntu, Helvetica, Arial, sans-serif");
       DefaultFontRegistry.registerUsedFonts(icoFontFamily, globalContext);
-    }
-
-    // Collect rendered links and their paddings from child mj-navbar-link nodes
-    List<MjmlNode> linkNodes = node.getChildrenByTag("mj-navbar-link");
-    List<String> renderedLinks = new ArrayList<>();
-    List<String> linkPaddings = new ArrayList<>();
-
-    for (int i = 0; i < linkNodes.size(); i++) {
-      MjmlNode linkNode = linkNodes.get(i);
-      RenderContext childContext = renderContext.withPosition(i, i == 0, i == linkNodes.size() - 1);
-      BaseComponent component = registry.createComponent(linkNode, globalContext, childContext);
-      if (component instanceof MjNavbarLink navbarLink) {
-        renderedLinks.add(navbarLink.render());
-        linkPaddings.add(navbarLink.getAttribute("padding", "15px 10px"));
-      }
     }
 
     HtmlBuilder html = new HtmlBuilder();
@@ -100,24 +86,23 @@ public class MjNavbar extends BodyComponent {
     }
 
     html.wrap("div", attrs("class", "mj-inline-links", "style", ""), () -> {
-      html.mso(() -> {
-        html.open("table",
-          attrs("role", "presentation", "border", "0", "cellpadding", "0", "cellspacing", "0", "align", "center"));
-        html.open("tr");
-        if (!linkPaddings.isEmpty()) {
-          html.open("td", attrs("style", "padding:" + linkPaddings.get(0) + ";") + " class=\"\" ");
+      OutlookRow row = new OutlookRow(html, "<table" + attrs("role", "presentation", "border", "0",
+        "cellpadding", "0", "cellspacing", "0", "align", escapeAttr(getAttribute("align", "center"))) + ">");
+      var children = node.getChildren();
+      for (int index = 0; index < children.size(); index++) {
+        MjmlNode child = children.get(index);
+        if (child.getTagName().startsWith("#")) {
+          continue;
         }
-      });
-
-      for (int i = 0; i < renderedLinks.size(); i++) {
-        html.rawVerbatim(renderedLinks.get(i) + "\n");
-
-        if (i < renderedLinks.size() - 1) {
-          html.mso("</td><td style=\"padding:" + linkPaddings.get(i + 1) + ";\" class=\"\" >");
+        var context = renderContext.withPosition(index, index == 0, index == children.size() - 1);
+        BaseComponent component = registry.createComponent(child, globalContext, context);
+        if (component instanceof MjNavbarLink link) {
+          row.cell("<td" + attrs("style", link.paddingStyle()) + " class=\"\" >", link.render() + "\n");
+        } else if ("mj-raw".equals(child.getTagName()) && component instanceof BodyComponent raw) {
+          row.raw(raw.render());
         }
       }
-
-      html.mso(MsoHelper.msoTableClosing());
+      row.close();
     });
 
     return html.toString();
@@ -145,7 +130,8 @@ public class MjNavbar extends BodyComponent {
       "-moz-user-select", "none", "user-select", "none",
       "color", colorValue, "font-size", icoFontSize,
       "font-family", icoFontFamily, "text-transform", icoTextTransform,
-      "text-decoration", "none", "line-height", icoLineHeight, "padding", icoPadding,
+      "text-decoration", getAttribute("ico-text-decoration", "none"), "line-height", icoLineHeight, "padding",
+      icoPadding,
       "padding-bottom", getAttribute("ico-padding-bottom"), "padding-left", getAttribute("ico-padding-left"),
       "padding-right", getAttribute("ico-padding-right"), "padding-top", getAttribute("ico-padding-top")));
 

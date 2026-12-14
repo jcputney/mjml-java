@@ -27,6 +27,7 @@ public class StyleContext {
   private final List<String> styles = new ArrayList<>();
   private final List<String> componentStyles = new ArrayList<>();
   private final List<String> inlineStyles = new ArrayList<>();
+  private final Map<String, String> gutterPaddings = new LinkedHashMap<>();
   private final LinkedHashSet<MediaQuery> mediaQueries = new LinkedHashSet<>();
   private final Set<String> registeredStyleKeys = new HashSet<>();
   private boolean fluidOnMobileUsed = false;
@@ -248,5 +249,15 @@ public class StyleContext {
    * @param widthUnit  the unit for the width value (e.g. "%" or "px")
    */
   public record MediaQuery(String className, String widthValue, String widthUnit) {
+  }
+
+  /** Records the desktop padding for a stacking column. */
+  public void addGutterPadding(String className, String padding) {
+    gutterPaddings.put(className, padding);
+  }
+
+  /** @return desktop padding rules in column order */
+  public Map<String, String> getGutterPaddings() {
+    return Collections.unmodifiableMap(gutterPaddings);
   }
 }

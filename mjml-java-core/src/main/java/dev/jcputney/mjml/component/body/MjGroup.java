@@ -21,7 +21,7 @@ public class MjGroup extends BodyComponent {
   private static final Map<String, String> DEFAULTS = Map.of(
     "background-color", "",
     "direction", "ltr",
-    "vertical-align", "top",
+    "vertical-align", "",
     "width", "");
   private final ComponentRegistry registry;
 
@@ -52,8 +52,10 @@ public class MjGroup extends BodyComponent {
 
     HtmlBuilder html = new HtmlBuilder();
     ColumnLayout layout = new ColumnLayout(node, globalContext, renderContext, registry);
+    String background = getAttribute("background-color", "");
+    String bgcolor = "none".equals(background) ? "" : attrs("bgcolor", escapeAttr(background));
     html.wrap("div", attrs("class", responsiveClass + " mj-outlook-group-fix", "style", buildOuterStyle(direction)),
-      () -> layout.renderGroup(html));
+      () -> layout.renderGroup(html, bgcolor));
 
     return html.toString();
   }
@@ -67,6 +69,7 @@ public class MjGroup extends BodyComponent {
     styles.put("width", "100%");
     styles.put("direction", direction);
     addIfPresent(styles, "background-color");
+    addIfPresent(styles, "vertical-align");
     return buildStyle(styles);
   }
 }

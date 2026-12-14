@@ -1,0 +1,15 @@
+{
+  "name": "mjml-java-compatibility",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --test shared.test.mjs && node run.mjs && node matrix.mjs && node parser.mjs && node baseline.mjs && node visual.mjs"
+  },
+  "dependencies": {
+    "js-beautify": "1.15.4",
+    "mjml4": "npm:mjml@4.18.0",
+    "mjml5": "npm:mjml@5.4.1",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import dev.jcputney.mjml.IncludeResolver;
 import dev.jcputney.mjml.MjmlConfiguration;
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.spring.MjmlProperties;
 import dev.jcputney.mjml.spring.MjmlService;
 import dev.jcputney.mjml.spring.SpringResourceIncludeResolver;
@@ -26,6 +27,7 @@ class MjmlAutoConfigurationTest {
       assertThat(context).hasSingleBean(MjmlConfiguration.class);
       assertThat(context).hasSingleBean(MjmlService.class);
       assertThat(context).hasSingleBean(MjmlProperties.class);
+      assertThat(context.getBean(MjmlConfiguration.class).getMjmlVersion()).isEqualTo(MjmlVersion.V5);
     });
   }
 
@@ -41,6 +43,7 @@ class MjmlAutoConfigurationTest {
   void propertiesBindCorrectly() {
     contextRunner
       .withPropertyValues(
+        "spring.mjml.version=V4",
         "spring.mjml.language=en",
         "spring.mjml.direction=rtl",
         "spring.mjml.sanitize-output=false",
@@ -51,6 +54,7 @@ class MjmlAutoConfigurationTest {
         "spring.mjml.template-location=classpath:templates/email/")
       .run(context -> {
         MjmlConfiguration config = context.getBean(MjmlConfiguration.class);
+        assertThat(config.getMjmlVersion()).isEqualTo(MjmlVersion.V4);
         assertThat(config.getLanguage()).isEqualTo("en");
         assertThat(config.getDirection().value()).isEqualTo("rtl");
         assertThat(config.isSanitizeOutput()).isFalse();

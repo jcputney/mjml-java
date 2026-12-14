@@ -151,7 +151,7 @@ classDiagram
 
 ## Component Categories
 
-The renderer supports all 31 standard MJML v4 components:
+Both rendering modes share the same 31 standard MJML components. In 2.x, `MjmlConfiguration` selects MJML 5 by default or MJML 4 when explicitly requested.
 
 **Head components** (8): `mj-head`, `mj-title`, `mj-preview`, `mj-font`, `mj-breakpoint`, `mj-style`, `mj-attributes`, `mj-html-attributes`
 

@@ -53,6 +53,11 @@ public final class MsoHelper {
    * @return the MSO table opening markup (without conditional comments)
    */
   public static String msoTableOpening(int width, String cssClass, String bgColor, String tdStyle) {
+    return msoTableOpening(width, cssClass, bgColor, tdStyle, "");
+  }
+
+  /** Opens a section table with an optional escaped wrapper gap. */
+  public static String msoTableOpening(int width, String cssClass, String bgColor, String tdStyle, String gap) {
     StringBuilder sb = new StringBuilder();
     // MJML appends "-outlook" suffix to css-class on MSO tables
     String msoClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
@@ -60,7 +65,9 @@ public final class MsoHelper {
       .append(msoClass)
       .append("\" role=\"presentation\" style=\"width:")
       .append(width)
-      .append("px;\" width=\"")
+      .append("px;")
+      .append(gap.isEmpty() ? "" : "padding-top:" + gap + ";")
+      .append("\" width=\"")
       .append(width)
       .append("\" ");
     if (bgColor != null && !bgColor.isEmpty()) {
@@ -122,15 +129,17 @@ public final class MsoHelper {
 
   /** Applies wrapper spacing to the next Outlook section table. */
   public static String msoWrapperTransition(int containerWidth, int innerWidth, String gap) {
+    return conditionalStart() + "</td></tr></table></td></tr><tr><td class=\"\" width=\"" + containerWidth
+      + "px\" >" + wrapperSectionTable(innerWidth, gap) + conditionalEnd() + "\n";
+  }
+
+  /** Opens the inner Outlook table of a wrapped section with an optional escaped gap. */
+  public static String wrapperSectionTable(int innerWidth, String gap) {
     String padding = gap.isEmpty() ? "" : "padding-top:" + gap + ";";
-    // language=HTML
     return """
-      <!--[if mso | IE]>
-      </td></tr></table></td></tr><tr><td class="" width="%dpx" >
       <table align="center" border="0" cellpadding="0" cellspacing="0" class="" role="presentation" style="width:%dpx;%s" width="%d" >
       <tr><td style="line-height:0px;font-size:0px;mso-line-height-rule:exactly;">
-      <![endif]-->
       """
-      .formatted(containerWidth, innerWidth, padding, innerWidth);
+      .formatted(innerWidth, padding, innerWidth);
   }
 }

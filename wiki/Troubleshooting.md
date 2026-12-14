@@ -124,7 +124,7 @@ module my.app {
 
 **Possible causes:**
 
-1. **MJML version mismatch:** MJML for Java targets MJML v4. The online editor may use a different version.
+1. **MJML version mismatch:** Check the editor version. MJML for Java 1.x uses MJML 4. Version 2.x defaults to MJML 5. Select `MjmlVersion.V4` or set `spring.mjml.version=V4` to compare against MJML 4.
 2. **CSS inlining differences:** MJML for Java uses its own CSS inlining engine, which may produce slightly different output than the `juice` npm package used by the official toolchain.
 3. **Whitespace differences:** Minor whitespace differences in the output are cosmetic and do not affect email rendering.
 

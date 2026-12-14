@@ -9,7 +9,7 @@ public final class BackgroundPositionHelper {
 
   /**
    * Normalizes background position to "x y" format. Swaps y-x order: "top center" becomes "center
-   * top". Single values get "center" appended: "50%" becomes "50% center". Null/empty returns
+   * top". Missing axes default to "center": "50%" becomes "50% center". Null/empty returns
    * "center top".
    *
    * @param pos the background position string to normalize, may be {@code null} or empty
@@ -21,11 +21,11 @@ public final class BackgroundPositionHelper {
     }
     String[] parts = pos.trim().split("\\s+");
     if (parts.length == 1) {
-      return parts[0] + " " + "center";
+      return isYValue(parts[0]) ? "center " + parts[0] : parts[0] + " center";
     }
     String first = parts[0];
     String second = parts[1];
-    if (isYValue(first) && isXValue(second)) {
+    if (isYValue(first) || ("center".equals(first) && ("left".equals(second) || "right".equals(second)))) {
       return second + " " + first;
     }
     return first + " " + second;

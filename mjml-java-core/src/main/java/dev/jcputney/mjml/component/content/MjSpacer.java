@@ -16,7 +16,7 @@ import java.util.Map;
 public class MjSpacer extends BodyComponent {
 
   private static final Map<String, String> DEFAULTS = Map.ofEntries(
-    Map.entry("height", "0px"),
+    Map.entry("height", "20px"),
     Map.entry("container-background-color", ""),
     Map.entry("padding", ""),
     Map.entry("vertical-align", ""));
@@ -37,7 +37,7 @@ public class MjSpacer extends BodyComponent {
 
   @Override
   public String render() {
-    String height = getAttribute("height", "0px");
+    String height = getAttribute("height", "20px");
 
     String style = buildStyle(orderedMap("height", height, "line-height", height));
 
