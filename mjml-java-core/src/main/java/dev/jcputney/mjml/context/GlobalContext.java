@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.context;
 
+import dev.jcputney.mjml.Direction;
 import dev.jcputney.mjml.MjmlConfiguration;
 
 /**
@@ -25,6 +26,8 @@ import dev.jcputney.mjml.MjmlConfiguration;
 public class GlobalContext {
 
   private final MjmlConfiguration configuration;
+  private final String documentLanguage;
+  private final Direction documentDirection;
   private final MetadataContext metadata;
   private final StyleContext styleContext;
   private final AttributeContext attributeContext;
@@ -35,10 +38,49 @@ public class GlobalContext {
    * @param configuration the MJML configuration for this render
    */
   public GlobalContext(MjmlConfiguration configuration) {
+    this(configuration, null, null);
+  }
+
+  /**
+   * Creates a context with document-specific language and direction overrides.
+   *
+   * @param configuration the shared renderer configuration
+   * @param rootLanguage  the {@code lang} attribute on {@code <mjml>}, or {@code null} if absent
+   * @param rootDirection the {@code dir} attribute on {@code <mjml>}, or {@code null} if absent
+   */
+  public GlobalContext(MjmlConfiguration configuration, String rootLanguage, String rootDirection) {
     this.configuration = configuration;
+    String language = rootLanguage == null || rootLanguage.isBlank() ? configuration.getLanguage() : rootLanguage;
+    this.documentLanguage = language.isBlank() ? "und" : language;
+    this.documentDirection = resolveDirection(rootDirection, configuration.getDirection());
     this.metadata = new MetadataContext();
     this.styleContext = new StyleContext();
     this.attributeContext = new AttributeContext();
+  }
+
+  /**
+   * Returns the language used for the HTML root and email wrapper.
+   *
+   * @return the resolved document language, or {@code "und"} if neither source specifies one
+   */
+  public String getDocumentLanguage() {
+    return documentLanguage;
+  }
+
+  private static Direction resolveDirection(String value, Direction fallback) {
+    if (value != null) {
+      for (Direction direction : Direction.values()) {
+        if (direction.value().equalsIgnoreCase(value.strip())) {
+          return direction;
+        }
+      }
+    }
+    return fallback;
+  }
+
+  /** @return the root direction when valid, otherwise the configured direction */
+  public Direction getDocumentDirection() {
+    return documentDirection;
   }
 
   // --- Sub-context accessors ---

@@ -43,7 +43,8 @@ public class MjAccordionTitle extends BodyComponent {
   public String render() {
     String backgroundColor = getAttribute("background-color", "");
     String color = getAttribute("color", "");
-    String fontFamily = getAttribute("font-family", "Ubuntu, Helvetica, Arial, sans-serif");
+    String fontFamily = node.getAttribute("font-family") != null ? getAttribute("font-family") : resolveAncestorAttr(
+      "font-family", getAttribute("font-family"));
     String fontSize = getAttribute("font-size", "13px");
     String padding = getAttribute("padding", "16px");
 
@@ -71,7 +72,12 @@ public class MjAccordionTitle extends BodyComponent {
       "color", color,
       "font-size", fontSize,
       "font-family", fontFamily,
-      "padding", padding));
+      "font-weight", getAttribute("font-weight"),
+      "padding", padding,
+      "padding-bottom", getAttribute("padding-bottom"),
+      "padding-left", getAttribute("padding-left"),
+      "padding-right", getAttribute("padding-right"),
+      "padding-top", getAttribute("padding-top")));
 
     HtmlBuilder html = new HtmlBuilder();
     html.wrap("table", attrs("cellspacing", "0", "cellpadding", "0", "style", tableStyle),
@@ -82,7 +88,7 @@ public class MjAccordionTitle extends BodyComponent {
               iconUnwrappedUrl, iconUnwrappedAlt, iconWrappedUrl, iconWrappedAlt);
           }
 
-          html.openInline("td", attrs("style", tdStyle))
+          html.openInline("td", attrs("class", escapeAttr(getAttribute("css-class")), "style", tdStyle))
             .text(" " + content + " ")
             .closeInlineLn("td");
 

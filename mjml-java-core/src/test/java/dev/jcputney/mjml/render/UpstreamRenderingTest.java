@@ -1,0 +1,226 @@
+
+package dev.jcputney.mjml.render;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.jcputney.mjml.MjmlRenderer;
+import dev.jcputney.mjml.css.HtmlDocumentParser;
+import dev.jcputney.mjml.css.HtmlElement;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** Rendering contracts from mjmlio/mjml v4.18.0, packages/mjml/test. */
+class UpstreamRenderingTest {
+
+  private String body(String children) {
+    return MjmlRenderer.render("<mjml><mj-body>" + children + "</mj-body></mjml>").html();
+  }
+
+  private String column(String children) {
+    return body("<mj-section><mj-column>" + children + "</mj-column></mj-section>");
+  }
+
+  private List<HtmlElement> byClass(String html, String name) {
+    return HtmlDocumentParser.parse(html).allDescendants().stream()
+      .filter(el -> el.getClassNames().contains(name)).toList();
+  }
+
+  private List<HtmlElement> accordion(String parent, String element, String title, String text) {
+    String html = column("<mj-accordion " + parent + "><mj-accordion-element " + element
+      + "><mj-accordion-title " + title + ">Q</mj-accordion-title><mj-accordion-text " + text
+      + ">A</mj-accordion-text></mj-accordion-element></mj-accordion>");
+    return byClass(html, "probe");
+  }
+
+  @Test
+  void accordionFontFamily() {
+    String attrs = "css-class='probe'";
+    var cells = accordion("font-family='serif'", "", attrs, attrs);
+    assertEquals(2, cells.size());
+    cells.forEach(cell -> assertTrue(cell.getStyle().contains("font-family:serif;")));
+    String direct = attrs + " font-family='monospace'";
+    cells = accordion("font-family='serif'", "font-family='sans-serif'", direct, direct);
+    assertEquals(2, cells.size());
+    cells.forEach(cell -> assertTrue(cell.getStyle().contains("font-family:monospace;")));
+  }
+
+  @Test
+  void accordionPadding() {
+    String attrs = "css-class='probe' padding='20px' padding-left='40px' padding-top='40px'"
+      + " padding-bottom='40px' padding-right='40px'";
+    var cells = accordion("", "", attrs, attrs);
+    assertEquals(2, cells.size());
+    for (var cell : cells) {
+      for (String side : List.of("top", "right", "bottom", "left")) {
+        assertTrue(cell.getStyle().contains("padding-" + side + ":40px;"));
+      }
+    }
+  }
+
+  @Test
+  void accordionTitleFontWeight() {
+    for (String weight : List.of("bold", "700")) {
+      var cells = accordion("", "", "css-class='probe' font-weight='" + weight + "'", "");
+      assertEquals(1, cells.size());
+      assertTrue(cells.get(0).getStyle().contains("font-weight:" + weight + ";"));
+    }
+  }
+
+  @Test
+  void supportedThumbnailsStartHidden() {
+    String html = column("<mj-carousel thumbnails='supported'>" + "<mj-carousel-image src='a.jpg'/>".repeat(3)
+      + "</mj-carousel>");
+    var thumbs = byClass(html, "mj-carousel-thumbnail");
+    assertEquals(3, thumbs.size());
+    thumbs.forEach(thumb -> assertTrue(thumb.getStyle().contains("display:none;")));
+  }
+
+  @Test
+  void columnRadiiKeepSeparateBorders() {
+    String html = body("<mj-section><mj-column border-radius='50px' inner-border-radius='40px' padding='50px'"
+      + " border='5px solid #000' inner-border='5px solid #666'><mj-text>A</mj-text></mj-column></mj-section>");
+    for (String radius : List.of("50px", "40px")) {
+      assertTrue(HtmlDocumentParser.parse(html).allDescendants().stream().anyMatch(el -> el.getStyle() != null && el
+        .getStyle().contains("border-radius:" + radius)
+        && el.getStyle().contains("border-collapse:separate")));
+    }
+  }
+
+  @Test
+  void htmlAttributesPreserveRawTemplateOrder() {
+    String html = MjmlRenderer.render("""
+      <mjml><mj-head><mj-html-attributes>
+        <mj-selector path=".text div"><mj-html-attribute name="data-id">42</mj-html-attribute></mj-selector>
+        <mj-selector path=".image td"><mj-html-attribute name="data-name">43</mj-html-attribute></mj-selector>
+      </mj-html-attributes></mj-head>
+      <mj-body><mj-raw>{ if item < 5 }</mj-raw><mj-section><mj-column>
+        <mj-raw>{ if item > 10 }</mj-raw><mj-text css-class="text">{ item }</mj-text>
+        <mj-raw>{ end if }</mj-raw><mj-text css-class="text">{ item + 1 }</mj-text>
+        <mj-image css-class="image" src="image.png"/>
+      </mj-column></mj-section><mj-raw>{ end if }</mj-raw></mj-body></mjml>
+      """).html();
+    var elements = HtmlDocumentParser.parse(html).allDescendants();
+    assertEquals(2, elements.stream().filter(e -> "div".equals(e.getTagName())
+      && "42".equals(e.getAttribute("data-id"))).count());
+    assertEquals(1, elements.stream().filter(e -> "td".equals(e.getTagName())
+      && "43".equals(e.getAttribute("data-name"))).count());
+    int pos = -1;
+    for (String token : List.of("{ if item < 5 }", "{ if item > 10 }", "{ item }", "{ end if }",
+      "{ item + 1 }", "{ end if }")) {
+      pos = html.indexOf(token, pos + 1);
+      assertTrue(pos >= 0, token);
+    }
+  }
+
+  @Test
+  void commentWhitespace() {
+    String comments = "<!-- standard --><br><!--compact--><br><!--     wide     -->";
+    String html = column("<mj-text>" + comments + "</mj-text>");
+    for (String comment : comments.split("<br>")) {
+      assertTrue(html.contains(comment));
+    }
+  }
+
+  @Test
+  void hamburgerIconPadding() {
+    String html = column("<mj-navbar hamburger='hamburger' ico-padding='20px' ico-padding-bottom='20px'"
+      + " ico-padding-left='30px' ico-padding-right='40px' ico-padding-top='50px'>"
+      + "<mj-navbar-link href='/'>Home</mj-navbar-link></mj-navbar>");
+    String style = byClass(html, "mj-menu-label").get(0).getStyle();
+    for (String value : List.of("bottom:20", "left:30", "right:40", "top:50")) {
+      assertTrue(style.contains("padding-" + value + "px;"));
+    }
+  }
+
+  @Test
+  void socialAlignmentWithRightIcon() {
+    String html = column("<mj-social mode='vertical'><mj-social-element name='facebook' "
+      + "icon-position='right' align='right'css-class='probe'>Text</mj-social-element></mj-social>");
+    var row = byClass(html, "probe").get(0);
+    assertTrue(row.getChildren().get(0).getStyle().contains("text-align:right;"));
+    assertTrue(row.getChildren().get(1).allDescendants().stream().anyMatch(el -> "img".equals(el.getTagName())));
+  }
+
+  @Test
+  void socialIconHeightAppliesToCellOnly() {
+    String html = column("<mj-social icon-height='40px'><mj-social-element name='facebook' css-class='probe'>"
+      + "Text</mj-social-element></mj-social>");
+    var row = byClass(html, "probe").get(0);
+    var image = row.allDescendants().stream().filter(el -> "img".equals(el.getTagName())).findFirst().orElseThrow();
+    assertFalse(image.getAttributes().containsKey("height"));
+    assertTrue(row.allDescendants().stream().anyMatch(el -> "td".equals(el.getTagName())
+      && el.getStyle() != null && el.getStyle().contains("height:40px;")));
+  }
+
+  private HtmlElement table(String attrs) {
+    String html = column("<mj-table cellpadding='20' " + attrs + "><tr><td>A</td></tr></mj-table>");
+    return HtmlDocumentParser.parse(html).allDescendants().stream()
+      .filter(el -> "20".equals(el.getAttribute("cellpadding"))).findFirst().orElseThrow();
+  }
+
+  @Test
+  void nonzeroCellSpacingSeparatesBorders() {
+    var table = table("cellspacing='10'");
+    assertEquals("10", table.getAttribute("cellspacing"));
+    assertTrue(table.getStyle().contains("border-collapse:separate;"));
+  }
+
+  @Test
+  void tableWidths() {
+    for (String width : List.of("100%", "500px", "80%", "auto")) {
+      var table = table("width='" + width + "'");
+      assertEquals(width.replace("px", ""), table.getAttribute("width"));
+      assertTrue(table.getStyle().contains("width:" + width + ";"));
+    }
+  }
+
+  @Test
+  void navbarLinkName() {
+    var links = byClass(column("<mj-navbar><mj-navbar-link name='info' href='/'>Home</mj-navbar-link></mj-navbar>"),
+      "mj-link");
+    assertEquals("info", links.get(0).getAttribute("name"));
+  }
+
+  @Test
+  void socialRelAppliesToBothLinks() {
+    var html = column("<mj-social><mj-social-element name='facebook' rel='nofollow' href='https://example.com'>"
+      + "Share</mj-social-element></mj-social>");
+    var links = HtmlDocumentParser.parse(html).allDescendants().stream()
+      .filter(el -> "a".equals(el.getTagName())).toList();
+    assertEquals(2, links.size());
+    links.forEach(link -> assertEquals("nofollow", link.getAttribute("rel")));
+  }
+
+  @Test
+  void heroRadiusOnContentCell() {
+    String html = body("<mj-hero mode='fixed-height' height='200px' border-radius='23px'>"
+      + "<mj-text>A</mj-text></mj-hero>");
+    assertTrue(HtmlDocumentParser.parse(html).allDescendants().stream()
+      .anyMatch(el -> "td".equals(el.getTagName()) && el.getStyle() != null
+        && el.getStyle().contains("border-radius:23px;")));
+  }
+
+  @Test
+  void wrapperRadius() {
+    String html = body("<mj-wrapper border='1px solid red' border-radius='10px'><mj-section>"
+      + "<mj-column><mj-text>Hello</mj-text></mj-column></mj-section></mj-wrapper>");
+    assertEquals(2, HtmlDocumentParser.parse(html).allDescendants().stream()
+      .filter(el -> el.getStyle() != null && el.getStyle().contains("border-radius:10px")).count());
+    assertTrue(html.contains("overflow:hidden;"));
+    assertTrue(html.contains("border-collapse:separate;"));
+  }
+
+  @Test
+  void wrapperGapOnlyBetweenSections() {
+    String section = "<mj-section css-class='probe'><mj-column><mj-text>Hello</mj-text></mj-column></mj-section>";
+    String html = body("<mj-wrapper gap='20px'>" + section.repeat(3) + "</mj-wrapper>");
+    var sections = byClass(html, "probe");
+    assertEquals(3, sections.size());
+    assertFalse(sections.get(0).getStyle().contains("margin-top"));
+    assertTrue(sections.get(1).getStyle().contains("margin-top:20px;"));
+    assertTrue(sections.get(2).getStyle().contains("margin-top:20px;"));
+    assertEquals(2, html.split("padding-top:20px;", -1).length - 1);
+  }
+}

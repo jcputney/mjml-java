@@ -69,7 +69,44 @@ public final class MjmlPreprocessor {
     // Then replace HTML entities only OUTSIDE of CDATA sections
     result = replaceEntitiesOutsideCdata(result);
 
-    return result;
+    return separateAttributes(result);
+  }
+
+  // MJML accepts adjacent quoted attributes. Limit the repair to MJML opening tags,
+  // leaving comments, quoted values and literal HTML inside ending tags untouched.
+  private static String separateAttributes(String input) {
+    StringBuilder result = null;
+    int copied = 0;
+    for (int start = input.indexOf('<'); start >= 0; start = input.indexOf('<', start + 1)) {
+      if (input.startsWith("<![CDATA[", start) || input.startsWith("<!--", start)) {
+        boolean comment = input.startsWith("<!--", start);
+        int end = input.indexOf(comment ? "-->" : "]]>", start + (comment ? 4 : 9));
+        if (end < 0) {
+          break;
+        }
+        start = end + 2;
+      } else if (input.startsWith("<mj-", start) || input.startsWith("<mjml", start)) {
+        int i = start + 1;
+        for (; i < input.length() && input.charAt(i) != '>'; i++) {
+          char c = input.charAt(i);
+          if (c == '"' || c == '\'') {
+            i = input.indexOf(c, i + 1);
+            if (i < 0) {
+              return input;
+            }
+            if (i + 1 < input.length() && Character.isLetter(input.charAt(i + 1))) {
+              if (result == null) {
+                result = new StringBuilder(input.length());
+              }
+              result.append(input, copied, i + 1).append(' ');
+              copied = i + 1;
+            }
+          }
+        }
+        start = i;
+      }
+    }
+    return result == null ? input : result.append(input, copied, input.length()).toString();
   }
 
   /**

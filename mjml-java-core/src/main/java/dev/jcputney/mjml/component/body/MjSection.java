@@ -2,6 +2,7 @@
 package dev.jcputney.mjml.component.body;
 
 import dev.jcputney.mjml.component.ComponentRegistry;
+import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -102,7 +103,14 @@ public class MjSection extends AbstractSectionComponent {
       "role", "presentation", "style", "width:100%;");
 
     HtmlBuilder html = new HtmlBuilder();
-    html.wrap("div", attrs("style", "margin:0px auto;max-width:" + wrapperInnerWidth + "px;"),
+    String style = "margin:0px auto;max-width:" + wrapperInnerWidth + "px;";
+    if (!renderContext.isFirst() && node.getParent() != null) {
+      String gap = AttributeResolver.resolve(node.getParent(), "gap", globalContext, Map.of());
+      if (gap != null && !gap.isEmpty()) {
+        style += "margin-top:" + escapeAttr(gap) + ";";
+      }
+    }
+    html.wrap("div", attrs("class", escapeAttr(getCssClass()), "style", style),
       () -> html.wrap("table", tableAttrs,
         () -> html.wrap("tbody",
           () -> html.wrap("tr",

@@ -67,7 +67,7 @@ public final class MjmlConfiguration {
   }
 
   /**
-   * Returns the language code for the HTML document. Defaults to {@code "und"} (undetermined).
+   * Returns the configured fallback language. Defaults to {@code "und"} (undetermined).
    *
    * @return the language code
    */
@@ -76,7 +76,7 @@ public final class MjmlConfiguration {
   }
 
   /**
-   * Returns the text direction for the HTML document. Defaults to {@link Direction#AUTO}.
+   * Returns the fallback direction when the root has no valid {@code dir}. Defaults to {@link Direction#AUTO}.
    *
    * @return the text direction
    */
@@ -273,8 +273,8 @@ public final class MjmlConfiguration {
     }
 
     /**
-     * Sets the language code for the HTML document (e.g., {@code "en"}). Defaults to {@code "und"}
-     * (undetermined).
+     * Sets the fallback language when {@code <mjml>} has no nonblank {@code lang} attribute.
+     * A blank or unspecified fallback resolves to {@code "und"} (undetermined).
      *
      * @param language the language code
      * @return this builder

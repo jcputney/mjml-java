@@ -7,6 +7,7 @@ import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
+import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
 import java.util.Map;
 
@@ -48,20 +49,24 @@ public class MjTable extends BodyComponent {
 
   @Override
   public String render() {
+    String width = getAttribute("width", "100%");
+    String spacing = getAttribute("cellspacing", "0");
+    String htmlWidth = width.endsWith("px") ? Integer.toString(CssUnitParser.parseIntPx(width)) : width;
     String tableStyle = buildStyle(orderedMap(
       "color", getAttribute("color", "#000000"),
       "font-family", getAttribute("font-family"),
       "font-size", getAttribute("font-size", "13px"),
       "line-height", getAttribute("line-height", "22px"),
       "table-layout", getAttribute("table-layout", "auto"),
-      "width", getAttribute("width", "100%"),
-      "border", getAttribute("border", "none")));
+      "width", width,
+      "border", getAttribute("border", "none"),
+      "border-collapse", CssUnitParser.parsePx(spacing, 0) > 0 ? "separate" : ""));
 
     HtmlBuilder html = new HtmlBuilder();
     html.wrap("table",
       attrs("cellpadding", escapeAttr(getAttribute("cellpadding", "0")),
-        "cellspacing", escapeAttr(getAttribute("cellspacing", "0")),
-        "width", escapeAttr(getAttribute("width", "100%")),
+        "cellspacing", escapeAttr(spacing),
+        "width", escapeAttr(htmlWidth),
         "border", "0",
         "style", tableStyle),
       () -> html.rawVerbatim(sanitizeContent(node.getInnerHtml())));

@@ -52,16 +52,11 @@ public class MjBody extends BodyComponent {
       globalContext.metadata().setBodyBackgroundColor(bgColor);
     }
 
-    String lang = globalContext.getConfiguration().getLanguage();
-    if (lang == null || lang.isEmpty()) {
-      lang = "und";
-    }
-
     String title = globalContext.metadata().getTitle();
     String cssClass = getAttribute("css-class", "");
     String style = bgColor.isEmpty() ? "" : "background-color:" + escapeAttr(bgColor) + ";";
 
-    var divAttrs = buildDivAttributes(title, cssClass, style, lang);
+    var divAttrs = buildDivAttributes(title, cssClass, style, globalContext.getDocumentLanguage());
 
     RenderContext bodyContext = new RenderContext(containerWidth);
 
@@ -110,7 +105,7 @@ public class MjBody extends BodyComponent {
     divAttrs.put("style", style);
     divAttrs.put("role", "article");
     divAttrs.put("lang", escapeAttr(lang));
-    divAttrs.put("dir", "auto");
+    divAttrs.put("dir", globalContext.getDocumentDirection().value());
     return divAttrs;
   }
 }

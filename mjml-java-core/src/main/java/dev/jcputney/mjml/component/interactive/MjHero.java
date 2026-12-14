@@ -231,6 +231,7 @@ public class MjHero extends BodyComponent {
       tdStyles.put("background-position", backgroundPosition);
       tdStyles.put("background-repeat", "no-repeat");
     }
+    addIfPresent(tdStyles, "border-radius");
     tdStyles.put("padding", padding);
     tdStyles.put("vertical-align", verticalAlign);
     if (innerHeight > 0) {

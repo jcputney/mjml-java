@@ -1,0 +1,12 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-social mode="vertical" icon-height="40px">
+          <mj-social-element name="facebook" href="https://example.com" rel="nofollow"
+                             icon-position="right" css-class="share" align="right">Share</mj-social-element>
+        </mj-social>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

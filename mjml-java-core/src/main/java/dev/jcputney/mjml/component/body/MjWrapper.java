@@ -9,7 +9,6 @@ import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.render.VmlHelper;
 import dev.jcputney.mjml.util.CssBoxModel;
-import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
 import dev.jcputney.mjml.util.MsoHelper;
 import java.util.ArrayList;
@@ -172,6 +171,7 @@ public class MjWrapper extends AbstractSectionComponent {
       - wrapperBox.borderLeftWidth()
       - wrapperBox.borderRightWidth());
 
+    String gap = escapeAttr(getAttribute("gap", ""));
     for (int i = 0; i < sectionChildren.size(); i++) {
       MjmlNode child = sectionChildren.get(i);
       boolean isFirst = (i == 0);
@@ -179,17 +179,6 @@ public class MjWrapper extends AbstractSectionComponent {
 
       if (isFirst) {
         html.raw(MsoHelper.msoWrapperNestedOpening(containerWidth, innerWidth));
-      }
-
-      String gap = getAttribute("gap", "");
-      if (!isFirst && !gap.isEmpty()) {
-        int gapPx = CssUnitParser.parsePixels(gap, 0);
-        if (gapPx > 0) {
-          String gapStyle = "font-size:0;line-height:" + gapPx + "px;height:" + gapPx + "px;";
-          html.openInline("div", attrs("style", gapStyle))
-            .text(" ")
-            .closeInlineLn("div");
-        }
       }
 
       RenderContext childContext = renderContext
@@ -203,7 +192,7 @@ public class MjWrapper extends AbstractSectionComponent {
       }
 
       if (!isLast) {
-        html.raw(MsoHelper.msoWrapperTransition(containerWidth, innerWidth));
+        html.raw(MsoHelper.msoWrapperTransition(containerWidth, innerWidth, gap));
       } else {
         html.mso("</td></tr></table></td></tr></table>");
       }
