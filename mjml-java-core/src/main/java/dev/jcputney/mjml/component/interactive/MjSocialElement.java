@@ -335,7 +335,7 @@ public class MjSocialElement extends BodyComponent {
     String textTdStyle = "vertical-align:middle;padding:" + textPadding + ";text-align:" + escapeAttr(
       getAttribute("align", "left")) + ";";
 
-    String textStyle = buildStyle(orderedMap(
+    String textStyle = escapeAttr(buildStyle(orderedMap(
       "color", getInheritedAttribute(parent, "color", "#000"),
       "font-size", getInheritedAttribute(parent, "font-size", "13px"),
       "font-weight", getInheritedAttribute(parent, "font-weight", ""),
@@ -343,7 +343,7 @@ public class MjSocialElement extends BodyComponent {
       // Upstream preserves an explicitly empty declaration, which buildStyle omits.
       + "font-family:" + getInheritedAttribute(parent, "font-family", "Ubuntu, Helvetica, Arial, sans-serif") + ";"
       + buildStyle(orderedMap("line-height", getInheritedAttribute(parent, "line-height", "1"),
-        "text-decoration", getInheritedAttribute(parent, "text-decoration", "none")));
+        "text-decoration", getInheritedAttribute(parent, "text-decoration", "none"))));
 
     html.wrap("td", attrs("style", textTdStyle), () -> {
       if (hasHref) {
@@ -393,15 +393,18 @@ public class MjSocialElement extends BodyComponent {
   private String getInheritedAttribute(MjSocial parent, String attrName, String defaultValue) {
     // Inline, class and tag fonts override the parent, including an explicit empty font.
     boolean font = "font-family".equals(attrName);
-    String value = font ? AttributeResolver.resolveForElement(node, attrName, globalContext) : node.getAttribute(
-      attrName);
+    String value = switch (attrName) {
+      case "font-family", "font-weight", "font-style", "border" -> AttributeResolver.resolveForElement(node, attrName,
+        globalContext);
+      default -> node.getAttribute(attrName);
+    };
     if (value != null && (font || !value.isEmpty())) {
       return value;
     }
     // Fall back to parent's attribute
     if (parent != null) {
       String parentValue = parent.getAttribute(attrName, "");
-      if (!parentValue.isEmpty()) {
+      if (font || !parentValue.isEmpty()) {
         return parentValue;
       }
     }

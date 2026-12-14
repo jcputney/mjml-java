@@ -138,8 +138,7 @@ public class MjAccordion extends BodyComponent {
       "width", "100%",
       "border-collapse", "collapse",
       "border", border,
-      "border-bottom", "none",
-      "font-family", fontFamily));
+      "border-bottom", "none")) + "font-family:" + escapeAttr(fontFamily) + ";";
 
     HtmlBuilder html = new HtmlBuilder();
     html.wrap("table", attrs("cellspacing", "0", "cellpadding", "0", "class", "mj-accordion", "style", tableStyle),

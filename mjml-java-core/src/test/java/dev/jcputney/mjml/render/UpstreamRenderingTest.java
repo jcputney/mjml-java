@@ -169,6 +169,42 @@ class UpstreamRenderingTest {
     }
   }
 
+  private String socialWithDefaults(String defaults, String parent, String child) {
+    return render("<mjml><mj-head><mj-attributes>" + defaults + "</mj-attributes></mj-head>"
+      + "<mj-body><mj-section><mj-column><mj-social " + parent + "><mj-social-element name='facebook' " + child
+      + ">Follow</mj-social-element></mj-social></mj-column></mj-section></mj-body></mjml>");
+  }
+
+  @Test
+  void childSocialStylesPrecedeParent() {
+    String html = socialWithDefaults("<mj-class name='accent' font-weight='bold' border='3px solid red'/>"
+      + "<mj-social-element font-style='italic'/>", "font-weight='normal' font-style='normal' border='1px solid blue'",
+      "mj-class='accent'");
+    assertTrue(html.contains("font-weight:bold;font-style:italic;"));
+    assertEquals(config.getMjmlVersion() == MjmlVersion.V5, html.contains("border:3px solid red;"));
+  }
+
+  @Test
+  void socialFontQuotesAreEscapedOnce() {
+    for (String link : List.of("", "href='https://example.org'")) {
+      String html = socialWithDefaults("<mj-class name='quoted' font-family='\"Open Sans\", Arial'/>", "",
+        "mj-class='quoted' " + link);
+      assertTrue(html.contains("font-family:&quot;Open Sans&quot;, Arial;"));
+    }
+  }
+
+  @Test
+  void emptyParentFontClearsSocialAndAccordionDefaults() {
+    String social = socialWithDefaults("", "font-family=''", "");
+    String accordion = column(
+      "<mj-accordion font-family=''><mj-accordion-element><mj-accordion-title>Title</mj-accordion-title>"
+        + "<mj-accordion-text>Text</mj-accordion-text></mj-accordion-element></mj-accordion>");
+    for (String html : List.of(social, accordion)) {
+      assertTrue(html.contains("font-family:;"));
+      assertFalse(html.contains("Ubuntu"));
+    }
+  }
+
   private List<HtmlElement> byClass(String html, String name) {
     return HtmlDocumentParser.parse(html).allDescendants().stream()
       .filter(el -> el.getClassNames().contains(name)).toList();

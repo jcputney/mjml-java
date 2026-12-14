@@ -26,7 +26,9 @@ final class AccordionHelper {
     while (current != null) {
       Map<String, String> defaults = getDefaultsForTag(current.getTagName());
       String value = AttributeResolver.resolve(current, name, globalContext, defaults);
-      if (value != null && !value.isEmpty()) {
+      // An empty font on the accordion clears the font on its slots too.
+      if (value != null && (!value.isEmpty() || ("font-family".equals(name) && "mj-accordion".equals(current
+        .getTagName())))) {
         return value;
       }
       current = current.getParent();
