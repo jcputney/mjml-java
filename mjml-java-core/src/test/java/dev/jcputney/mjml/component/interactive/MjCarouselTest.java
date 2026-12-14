@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.jcputney.mjml.MjmlRenderer;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /** Tests for the mj-carousel component rendering. */
@@ -109,5 +110,35 @@ class MjCarouselTest {
         """);
 
     assertTrue(html.contains("checked=\"checked\""), "First radio input should be checked by default");
+  }
+
+  @Test
+  void navigationTargetsWrapWithinEachCarousel() {
+    String image = "<mj-carousel-image src=\"a.jpg\"/>";
+    String html = render("<mjml><mj-body><mj-section><mj-column><mj-carousel>" + image
+      + "</mj-carousel><mj-carousel>" + image.repeat(3)
+      + "</mj-carousel></mj-column></mj-section></mj-body></mjml>");
+    var ids = Pattern.compile("id=\"(mj-carousel-[a-zA-Z0-9-]+)-radio-1\"").matcher(html);
+    assertTrue(ids.find());
+    String single = ids.group(1);
+    assertTrue(ids.find());
+    String triple = ids.group(1);
+    assertFalse(single.equals(triple));
+    assertNavigation(html, single, 1, "", 1, 1);
+    assertNavigation(html, triple, 1, "+*+*", 3, 2);
+    assertNavigation(html, triple, 2, "+*", 1, 3);
+    assertNavigation(html, triple, 3, "", 2, 1);
+  }
+
+  private void assertNavigation(String html, String id, int slide, String siblings, int previous, int next) {
+    String selector = "." + id + "-radio-" + slide + ":checked" + siblings + "+.mj-carousel-content .mj-carousel-";
+    assertTrue(html.contains(selector + "image-" + slide));
+    assertTrue(html.contains(selector + "previous-" + previous));
+    assertTrue(html.contains(selector + "next-" + next));
+    for (String direction : new String[] {"previous", "next"}) {
+      String label = "<label for=\"" + id + "-radio-" + slide + "\" class=\"mj-carousel-" + direction
+        + " mj-carousel-" + direction + "-" + slide + "\">";
+      assertTrue(html.contains(label), label);
+    }
   }
 }
