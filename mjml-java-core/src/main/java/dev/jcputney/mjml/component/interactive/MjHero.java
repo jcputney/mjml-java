@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.component.interactive;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.GlobalContext;
@@ -177,7 +178,7 @@ public class MjHero extends BodyComponent {
 
     appendContentTd(html, backgroundUrl, backgroundColor, backgroundPosition, padding, verticalAlign, innerHeight);
 
-    int innerWidth = globalContext.getConfiguration().isMjml5Compatibility() ? containerWidth
+    int innerWidth = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? containerWidth
       - (int) resolveShorthandSide("padding", "padding-left", 3)
       - (int) resolveShorthandSide("padding", "padding-right", 1) : containerWidth;
     // MSO inner table — style="" must be present
@@ -236,7 +237,7 @@ public class MjHero extends BodyComponent {
     }
     addIfPresent(tdStyles, "border-radius");
     tdStyles.put("padding", padding);
-    if (globalContext.getConfiguration().isMjml5Compatibility()) {
+    if (globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
       addIfPresent(tdStyles, "padding-left");
       addIfPresent(tdStyles, "padding-right");
     }

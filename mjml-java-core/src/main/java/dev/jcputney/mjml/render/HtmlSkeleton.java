@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.render;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.StyleContext.FontDef;
 import dev.jcputney.mjml.context.StyleContext.MediaQuery;
@@ -29,7 +30,7 @@ public final class HtmlSkeleton {
       MediaQuery query = queries[i];
       String width = sanitizeCssValue(query.widthValue()) + query.widthUnit();
       sb.append(indent).append(prefix).append('.').append(sanitizeClassName(query.className()));
-      if (ctx.getConfiguration().isMjml5Compatibility()) {
+      if (ctx.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
         sb.append(" { width:").append(width).append(" !important; max-width: ").append(width).append("; }\n");
       } else {
         sb.append(" {\n").append(indent).append("  width: ").append(width).append(" !important;\n");
@@ -159,7 +160,11 @@ public final class HtmlSkeleton {
     sb.append("\n");
 
     // Body
-    sb.append("<body style=\"word-spacing:normal;");
+    sb.append("<body");
+    if (!ctx.metadata().getBodyClass().isEmpty()) {
+      sb.append(" class=\"").append(HtmlEscaper.escapeAttributeValue(ctx.metadata().getBodyClass())).append('"');
+    }
+    sb.append(" style=\"word-spacing:normal;");
     String bodyBgColor = ctx.metadata().getBodyBackgroundColor();
     if (bodyBgColor != null && !bodyBgColor.isEmpty()) {
       sb.append("background-color:")

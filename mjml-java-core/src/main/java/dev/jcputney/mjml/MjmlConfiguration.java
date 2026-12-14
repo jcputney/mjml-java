@@ -26,7 +26,7 @@ public final class MjmlConfiguration {
   private static final Logger LOG = Logger.getLogger(MjmlConfiguration.class.getName());
   private final String language;
   private final Direction direction;
-  private final boolean mjml5Compatibility;
+  private final MjmlVersion mjmlVersion;
   private final IncludeResolver includeResolver;
   private final Map<String, ComponentFactory> customComponents;
   private final Map<String, ContainerComponentFactory> customContainerComponents;
@@ -39,7 +39,7 @@ public final class MjmlConfiguration {
   private MjmlConfiguration(Builder builder) {
     this.language = builder.language;
     this.direction = builder.direction;
-    this.mjml5Compatibility = builder.mjml5Compatibility;
+    this.mjmlVersion = builder.mjmlVersion;
     this.includeResolver = builder.includeResolver;
     this.customComponents = Map.copyOf(builder.customComponents);
     this.customContainerComponents = Map.copyOf(builder.customContainerComponents);
@@ -86,9 +86,9 @@ public final class MjmlConfiguration {
     return direction;
   }
 
-  /** @return whether the supported MJML 5 rendering changes are enabled */
-  public boolean isMjml5Compatibility() {
-    return mjml5Compatibility;
+  /** @return the selected MJML rendering version */
+  public MjmlVersion getMjmlVersion() {
+    return mjmlVersion;
   }
 
   /**
@@ -184,7 +184,7 @@ public final class MjmlConfiguration {
     Builder b = new Builder();
     b.language = this.language;
     b.direction = this.direction;
-    b.mjml5Compatibility = this.mjml5Compatibility;
+    b.mjmlVersion = this.mjmlVersion;
     b.includeResolver = this.includeResolver;
     b.customComponents.putAll(this.customComponents);
     b.customContainerComponents.putAll(this.customContainerComponents);
@@ -210,7 +210,7 @@ public final class MjmlConfiguration {
       && maxIncludeDepth == that.maxIncludeDepth
       && Objects.equals(language, that.language)
       && direction == that.direction
-      && mjml5Compatibility == that.mjml5Compatibility
+      && mjmlVersion == that.mjmlVersion
       && includeResolver == that.includeResolver
       && Objects.equals(customComponents, that.customComponents)
       && Objects.equals(customContainerComponents, that.customContainerComponents)
@@ -221,7 +221,7 @@ public final class MjmlConfiguration {
   public int hashCode() {
     int result = Objects.hashCode(language);
     result = 31 * result + Objects.hashCode(direction);
-    result = 31 * result + Boolean.hashCode(mjml5Compatibility);
+    result = 31 * result + mjmlVersion.hashCode();
     result = 31 * result + System.identityHashCode(includeResolver);
     result = 31 * result + customComponents.hashCode();
     result = 31 * result + customContainerComponents.hashCode();
@@ -242,7 +242,7 @@ public final class MjmlConfiguration {
       + ", direction='"
       + direction
       + '\''
-      + ", mjml5Compatibility=" + mjml5Compatibility
+      + ", mjmlVersion=" + mjmlVersion
       + ", sanitizeOutput="
       + sanitizeOutput
       + ", maxInputSize="
@@ -272,7 +272,7 @@ public final class MjmlConfiguration {
     private final Map<String, ContainerComponentFactory> customContainerComponents = new LinkedHashMap<>();
     private String language = "und";
     private Direction direction = Direction.AUTO;
-    private boolean mjml5Compatibility;
+    private MjmlVersion mjmlVersion = MjmlVersion.V5;
     private IncludeResolver includeResolver;
     private boolean sanitizeOutput = true;
     private int maxInputSize = DEFAULT_MAX_INPUT_SIZE;
@@ -285,14 +285,13 @@ public final class MjmlConfiguration {
     }
 
     /**
-     * Enables MJML 5 section gutters, hero inner widths, social icon borders and
-     * per-image carousel thumbnail radii. Disabled by default.
+     * Selects the rendering rules. Defaults to {@link MjmlVersion#V5}.
      *
-     * @param enabled whether to use these MJML 5 rendering rules
+     * @param version the upstream MJML version
      * @return this builder
      */
-    public Builder mjml5Compatibility(boolean enabled) {
-      this.mjml5Compatibility = enabled;
+    public Builder mjmlVersion(MjmlVersion version) {
+      this.mjmlVersion = Objects.requireNonNull(version, "version must not be null");
       return this;
     }
 

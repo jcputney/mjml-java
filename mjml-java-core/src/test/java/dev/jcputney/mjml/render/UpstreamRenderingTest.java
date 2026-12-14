@@ -5,17 +5,32 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.jcputney.mjml.MjmlConfiguration;
 import dev.jcputney.mjml.MjmlRenderer;
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.css.HtmlDocumentParser;
 import dev.jcputney.mjml.css.HtmlElement;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /** Rendering contracts from mjmlio/mjml v4.18.0, packages/mjml/test. */
+@ParameterizedClass
+@EnumSource(MjmlVersion.class)
 class UpstreamRenderingTest {
+  private final MjmlConfiguration config;
+
+  UpstreamRenderingTest(MjmlVersion version) {
+    config = MjmlConfiguration.builder().mjmlVersion(version).build();
+  }
+
+  private String render(String input) {
+    return MjmlRenderer.render(input, config).html();
+  }
 
   private String body(String children) {
-    return MjmlRenderer.render("<mjml><mj-body>" + children + "</mj-body></mjml>").html();
+    return render("<mjml><mj-body>" + children + "</mj-body></mjml>");
   }
 
   private String column(String children) {
@@ -90,7 +105,7 @@ class UpstreamRenderingTest {
 
   @Test
   void htmlAttributesPreserveRawTemplateOrder() {
-    String html = MjmlRenderer.render("""
+    String html = render("""
       <mjml><mj-head><mj-html-attributes>
         <mj-selector path=".text div"><mj-html-attribute name="data-id">42</mj-html-attribute></mj-selector>
         <mj-selector path=".image td"><mj-html-attribute name="data-name">43</mj-html-attribute></mj-selector>
@@ -100,7 +115,7 @@ class UpstreamRenderingTest {
         <mj-raw>{ end if }</mj-raw><mj-text css-class="text">{ item + 1 }</mj-text>
         <mj-image css-class="image" src="image.png"/>
       </mj-column></mj-section><mj-raw>{ end if }</mj-raw></mj-body></mjml>
-      """).html();
+      """);
     var elements = HtmlDocumentParser.parse(html).allDescendants();
     assertEquals(2, elements.stream().filter(e -> "div".equals(e.getTagName())
       && "42".equals(e.getAttribute("data-id"))).count());
@@ -242,8 +257,8 @@ class UpstreamRenderingTest {
         String attr = " mj-class='tall'";
         String social = "<mj-social mode='" + mode + "' icon-size='20px'" + (onParent ? attr : "") + ">"
           + "<mj-social-element name='facebook'" + (onParent ? "" : attr) + ">Icon</mj-social-element></mj-social>";
-        String html = MjmlRenderer.render("<mjml>" + head + "<mj-body><mj-section><mj-column>" + social
-          + "</mj-column></mj-section></mj-body></mjml>").html();
+        String html = render("<mjml>" + head + "<mj-body><mj-section><mj-column>" + social
+          + "</mj-column></mj-section></mj-body></mjml>");
         assertTrue(html.contains("height:40px;vertical-align:middle;width:20px;"), social);
       }
     }
@@ -251,7 +266,7 @@ class UpstreamRenderingTest {
 
   @Test
   void socialParentHeightOverridesGlobalButChildClassWins() {
-    String html = MjmlRenderer.render("""
+    String html = render("""
       <mjml>
         <mj-head><mj-attributes>
           <mj-all icon-height="30px"/>
@@ -264,14 +279,14 @@ class UpstreamRenderingTest {
           </mj-social>
         </mj-column></mj-section></mj-body>
       </mjml>
-      """).html();
+      """);
     assertTrue(html.contains("height:40px;vertical-align:middle;width:20px;"));
     assertTrue(html.contains("height:50px;vertical-align:middle;width:20px;"));
   }
 
   @Test
   void accordionOnlyInlineChildFontsOverrideInheritedFonts() {
-    String html = MjmlRenderer.render("""
+    String html = render("""
       <mjml>
         <mj-head><mj-attributes><mj-class name="child" font-family="Courier"/></mj-attributes></mj-head>
         <mj-body><mj-section><mj-column>
@@ -281,7 +296,7 @@ class UpstreamRenderingTest {
           </mj-accordion-element></mj-accordion>
         </mj-column></mj-section></mj-body>
       </mjml>
-      """).html();
+      """);
     var cells = byClass(html, "probe");
     assertEquals(2, cells.size());
     cells.forEach(cell -> assertTrue(cell.getStyle().contains("font-family:Arial;")));

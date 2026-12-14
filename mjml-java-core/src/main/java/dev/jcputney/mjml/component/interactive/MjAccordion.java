@@ -3,6 +3,7 @@ package dev.jcputney.mjml.component.interactive;
 
 import static dev.jcputney.mjml.util.HtmlBuilder.attrs;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.GlobalContext;
@@ -33,7 +34,7 @@ public class MjAccordion extends BodyComponent {
     Map.entry("icon-wrapped-url", "https://i.imgur.com/bIXv1bk.png"),
     Map.entry("padding", "10px 25px"));
 
-  private static final String ACCORDION_CSS = """
+  private static final String ACCORDION_TEMPLATE = """
     noinput.mj-accordion-checkbox {
       display: block !important;
     }
@@ -44,12 +45,12 @@ public class MjAccordion extends BodyComponent {
         display: block;
       }
 
-      input.mj-accordion-checkbox,
+      %1$s,
       .mj-accordion-less {
         display: none !important;
       }
 
-      input.mj-accordion-checkbox+* .mj-accordion-title {
+      %1$s+* .mj-accordion-title {
         cursor: pointer;
         touch-action: manipulation;
         -webkit-user-select: none;
@@ -57,24 +58,24 @@ public class MjAccordion extends BodyComponent {
         user-select: none;
       }
 
-      input.mj-accordion-checkbox+* .mj-accordion-content {
+      %1$s+* .mj-accordion-content {
         overflow: hidden;
         display: none;
       }
 
-      input.mj-accordion-checkbox+* .mj-accordion-more {
+      %1$s+* .mj-accordion-more {
         display: block !important;
       }
 
-      input.mj-accordion-checkbox:checked+* .mj-accordion-content {
+      %2$s:checked+* .mj-accordion-content {
         display: block;
       }
 
-      input.mj-accordion-checkbox:checked+* .mj-accordion-more {
+      %2$s:checked+* .mj-accordion-more {
         display: none !important;
       }
 
-      input.mj-accordion-checkbox:checked+* .mj-accordion-less {
+      %2$s:checked+* .mj-accordion-less {
         display: block !important;
       }
     }
@@ -101,6 +102,11 @@ public class MjAccordion extends BodyComponent {
     }
     """;
 
+  private static final String ACCORDION_CSS = ACCORDION_TEMPLATE.formatted(
+    "input.mj-accordion-checkbox", "input.mj-accordion-checkbox");
+  private static final String ACCORDION_CSS_V5 = ACCORDION_TEMPLATE.formatted(
+    ".mj-accordion-checkbox[type=\"checkbox\"]", ".mj-accordion-checkbox");
+
   private final ComponentRegistry registry;
 
   public MjAccordion(
@@ -122,7 +128,8 @@ public class MjAccordion extends BodyComponent {
   @Override
   public String render() {
     // Inject accordion CSS into global styles (only once, even with multiple accordions)
-    globalContext.styles().addStyleOnce("mj-accordion", ACCORDION_CSS);
+    globalContext.styles().addStyleOnce("mj-accordion",
+      globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? ACCORDION_CSS_V5 : ACCORDION_CSS);
 
     String border = getAttribute("border", "2px solid black");
     String fontFamily = getAttribute("font-family", "Ubuntu, Helvetica, Arial, sans-serif");

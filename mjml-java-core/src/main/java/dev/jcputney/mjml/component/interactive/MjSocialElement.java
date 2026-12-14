@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.component.interactive;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
@@ -8,8 +9,8 @@ import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
-import dev.jcputney.mjml.util.SocialNetworkRegistry;
 import dev.jcputney.mjml.util.SocialNetworkRegistry.NetworkInfo;
+import dev.jcputney.mjml.util.SocialNetworkRegistry;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import static dev.jcputney.mjml.util.HtmlBuilder.attrs;
@@ -267,7 +268,7 @@ public class MjSocialElement extends BodyComponent {
     var imgAttrs = new LinkedHashMap<String, String>();
     imgAttrs.put("alt", escapeAttr(alt));
     imgAttrs.put("src", escapeAttr(src));
-    String border = globalContext.getConfiguration().isMjml5Compatibility() ? "border:" + escapeAttr(
+    String border = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? "border:" + escapeAttr(
       getInheritedAttribute(parent, "border", "0")) + ";" : "";
     imgAttrs.put("style", border + "border-radius:" + borderRadius + ";display:block;");
     imgAttrs.put("width", iconSizeNum);

@@ -25,6 +25,7 @@ public class MetadataContext {
   private String previewText = "";
   private String breakpoint = "480px";
   private int containerWidth = MjmlConfiguration.DEFAULT_CONTAINER_WIDTH;
+  private String bodyClass = "";
   private String bodyBackgroundColor = "";
 
   /**
@@ -177,5 +178,15 @@ public class MetadataContext {
    */
   public List<String> getFileStartContent() {
     return Collections.unmodifiableList(fileStartContent);
+  }
+
+  /** @return the CSS class applied to the HTML body in MJML 5 */
+  public String getBodyClass() {
+    return bodyClass;
+  }
+
+  /** Sets the CSS class on the HTML body. */
+  public void setBodyClass(String bodyClass) {
+    this.bodyClass = bodyClass;
   }
 }

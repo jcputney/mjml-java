@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.component.body;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
@@ -51,7 +52,7 @@ public class MjSection extends AbstractSectionComponent {
   public double getContentWidth() {
     double containerWidth = renderContext.getContainerWidth();
     CssBoxModel box = getBoxModel();
-    if (globalContext.getConfiguration().isMjml5Compatibility()) {
+    if (globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
       // MJML 5 uses the numeric part of percentage padding in its width calculation.
       double[] padding = CssUnitParser.parseShorthand(getAttribute("padding", "0").replace("%", ""));
       double left = CssUnitParser.parsePx(getAttribute("padding-left", "").replace("%", ""), padding[3]);
@@ -250,6 +251,9 @@ public class MjSection extends AbstractSectionComponent {
   }
 
   private String openColumnCell(MjmlNode col, double width, ColumnGutter gutter) {
+    if ("mj-column".equals(col.getTagName()) && globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5) {
+      width = Math.round(width);
+    }
     String cssClass = col.getAttribute("css-class", "");
     String outlookClass = cssClass.isEmpty() ? "" : cssClass + "-outlook";
     String alignment = "mj-group".equals(col.getTagName()) ? "" : "vertical-align:" + escapeAttr(col.getAttribute(

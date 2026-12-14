@@ -3,6 +3,7 @@ package dev.jcputney.mjml.component.body;
 
 import static dev.jcputney.mjml.util.HtmlBuilder.unsortedAttrs;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BaseComponent;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
@@ -99,13 +100,21 @@ public class MjBody extends BodyComponent {
       divAttrs.put("aria-label", escapeAttr(title));
     }
     divAttrs.put("aria-roledescription", "email");
-    if (!cssClass.isEmpty()) {
+    boolean v5 = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5;
+    if (v5) {
+      globalContext.metadata().setBodyClass(cssClass);
+    } else if (!cssClass.isEmpty()) {
       divAttrs.put("class", escapeAttr(cssClass));
     }
-    divAttrs.put("style", style);
+    if (!v5) {
+      divAttrs.put("style", style);
+    }
     divAttrs.put("role", "article");
     divAttrs.put("lang", escapeAttr(lang));
     divAttrs.put("dir", globalContext.getDocumentDirection().value());
+    if (v5) {
+      divAttrs.put("style", "word-spacing:normal;" + style);
+    }
     return divAttrs;
   }
 }

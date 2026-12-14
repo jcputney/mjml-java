@@ -15,13 +15,35 @@ JAR and call `MjmlRenderer.render()`.
 ## Features
 
 - **Zero runtime dependencies** -- only the JDK standard library
-- **All 31 MJML components** -- full parity with MJML 4
+- **All 31 MJML components** with MJML 5 rendering and an MJML 4 compatibility option in 2.x
 - **Thread-safe static API** -- safe for concurrent use in web servers
 - **JPMS module** -- `dev.jcputney.mjml`
 - **Standalone CSS inliner** -- `CssInliner.inline()` works on any HTML
 - **`mj-include` support** -- with pluggable `IncludeResolver`
 - **Custom components** -- register your own tags via `ComponentFactory`
 - **Security defaults** -- output sanitization, input size limits, nesting depth limits
+
+## Upgrading to 2.x
+
+The 2.x development branch defaults to MJML 5. The 1.x releases use MJML 4.
+To retain the earlier rendering rules when upgrading, pass a version to the renderer.
+
+```java
+import dev.jcputney.mjml.MjmlConfiguration;
+import dev.jcputney.mjml.MjmlRenderer;
+import dev.jcputney.mjml.MjmlVersion;
+
+var config = MjmlConfiguration.builder().mjmlVersion(MjmlVersion.V4).build();
+String html = MjmlRenderer.render(template, config).html();
+```
+
+For Spring Boot, set `spring.mjml.version=V4`. The setting applies to the configured
+renderer. Different renderers can use different versions in the same application.
+
+Review templates that use section gutters, hero padding, social icon borders,
+carousel thumbnails, accordion controls or Outlook column widths. MJML 5 also
+moves the `mj-body` CSS class onto the HTML `body` and sets word spacing on the
+article wrapper, which can affect custom CSS selectors.
 
 ## Modules
 

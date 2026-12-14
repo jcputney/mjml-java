@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.component.interactive;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BaseComponent;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
@@ -162,7 +163,8 @@ public class MjCarousel extends BodyComponent {
       String tbStyle = "border:"
         + tbBorder
         + ";border-radius:"
-        + (globalContext.getConfiguration().isMjml5Compatibility() ? escapeAttr(imgNode.getAttribute("tb-border-radius",
+        + (globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? escapeAttr(imgNode.getAttribute(
+          "tb-border-radius",
           tbBorderRadius)) : tbBorderRadius)
         + (hidden ? ";display:none;" : ";display:inline-block;") + "overflow:hidden;width:"
         + (tbWidthInt > 0 ? tbWidthInt + "px" : tbWidth)

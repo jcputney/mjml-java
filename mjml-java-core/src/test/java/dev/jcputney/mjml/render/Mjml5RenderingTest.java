@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.jcputney.mjml.MjmlConfiguration;
 import dev.jcputney.mjml.MjmlRenderer;
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.css.HtmlDocumentParser;
 import dev.jcputney.mjml.css.HtmlElement;
 import java.util.List;
@@ -18,11 +19,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /** HTML rendering cases from mjmlio/mjml v5.4.1, packages/mjml/test. */
 class Mjml5RenderingTest {
-  private static final MjmlConfiguration V5 = MjmlConfiguration.builder().mjml5Compatibility(true).build();
+  private static final MjmlConfiguration V4 = MjmlConfiguration.builder().mjmlVersion(MjmlVersion.V4).build();
   private static final String PAIR = "<mj-column/><mj-column/>";
 
   private String body(String children) {
-    return MjmlRenderer.render("<mjml><mj-body>" + children + "</mj-body></mjml>", V5).html();
+    return MjmlRenderer.render("<mjml><mj-body>" + children + "</mj-body></mjml>").html();
   }
 
   private String column(String content) {
@@ -30,14 +31,29 @@ class Mjml5RenderingTest {
   }
 
   @Test
-  void versionIsOptInAndSurvivesCopying() {
-    assertFalse(MjmlConfiguration.defaults().isMjml5Compatibility());
-    assertNotEquals(MjmlConfiguration.defaults(), V5);
-    assertEquals(V5, V5.toBuilder().build());
-    String input = "<mjml><mj-body><mj-section gutter='4%'>" + PAIR + "</mj-section></mj-body></mjml>";
-    assertFalse(MjmlRenderer.render(input).html().contains("mj-column-gutter"));
-    assertTrue(MjmlRenderer.render(input, V5).html().contains("mj-column-gutter"));
-    assertFalse(MjmlRenderer.render(input).html().contains("mj-column-gutter"));
+  void versionDefaultsToV5AndV4SurvivesCopying() {
+    assertEquals(MjmlVersion.V5, MjmlConfiguration.defaults().getMjmlVersion());
+    assertNotEquals(MjmlConfiguration.defaults(), V4);
+    assertEquals(V4, V4.toBuilder().build());
+    String input = "<mjml><mj-body css-class='email'><mj-section gutter='4%'>" + PAIR
+      + "</mj-section></mj-body></mjml>";
+    String html = MjmlRenderer.render(input).html();
+    assertTrue(html.contains("mj-column-gutter"));
+    assertTrue(html.contains("<body class=\"email\""));
+    String legacy = MjmlRenderer.render(input, V4).html();
+    assertFalse(legacy.contains("mj-column-gutter"));
+    assertTrue(legacy.contains("aria-roledescription=\"email\" class=\"email\""));
+    assertEquals(html, MjmlRenderer.render(input).html());
+  }
+
+  @Test
+  void outlookRoundsColumnWidthsAndAccordionTargetsCheckboxes() {
+    String html = body("<mj-section><mj-column width='33.33%'><mj-accordion><mj-accordion-element>"
+      + "<mj-accordion-title>Q</mj-accordion-title><mj-accordion-text>A</mj-accordion-text>"
+      + "</mj-accordion-element></mj-accordion></mj-column></mj-section>");
+    assertTrue(html.contains("vertical-align:top;width:200px;"));
+    assertTrue(html.contains(".mj-accordion-checkbox[type=\"checkbox\"]+* .mj-accordion-title"));
+    assertTrue(html.contains(".mj-accordion-checkbox:checked+* .mj-accordion-content"));
   }
 
   @ParameterizedTest

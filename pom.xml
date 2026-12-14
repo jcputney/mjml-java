@@ -4,7 +4,7 @@
 
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-parent</artifactId>
-    <version>1.0.7-SNAPSHOT</version>
+    <version>2.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>mjml-java-parent</name>

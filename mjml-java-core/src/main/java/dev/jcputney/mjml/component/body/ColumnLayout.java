@@ -1,16 +1,17 @@
 
 package dev.jcputney.mjml.component.body;
 
+import dev.jcputney.mjml.MjmlVersion;
 import dev.jcputney.mjml.component.BodyComponent;
 import dev.jcputney.mjml.component.ComponentRegistry;
 import dev.jcputney.mjml.context.AttributeResolver;
 import dev.jcputney.mjml.context.GlobalContext;
-import java.util.Map;
 import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.util.ColumnWidthCalculator;
 import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
+import java.util.Map;
 import java.util.Set;
 
 /** Keeps responsive widths, column positions and Outlook cells in the same order. */
@@ -32,7 +33,8 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
 
   void renderGroup(HtmlBuilder html) {
     render(html, context.getContainerWidth(), true, (child, width, gutter) -> "<td style=\"vertical-align:top;width:"
-      + CssUnitParser.formatInt(width) + "px;\" >");
+      + (global.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? Long.toString(Math.round(width)) : CssUnitParser
+        .formatInt(width)) + "px;\" >");
   }
 
   private void render(HtmlBuilder html, double width, boolean group, CellOpening cell) {
@@ -44,8 +46,9 @@ record ColumnLayout(MjmlNode parent, GlobalContext global, RenderContext context
     String[] specs = ColumnWidthCalculator.calculateWidthSpecs(columns);
 
     MjmlNode section = group ? parent.getParent() : parent;
-    String gap = global.getConfiguration().isMjml5Compatibility() && section != null ? AttributeResolver.resolve(
-      section, "gutter", global, Map.of()) : null;
+    String gap = global.getConfiguration().getMjmlVersion() == MjmlVersion.V5 && section != null ? AttributeResolver
+      .resolve(
+        section, "gutter", global, Map.of()) : null;
     boolean rtl = gap != null && "rtl".equals(AttributeResolver.resolve(parent, "direction", global, Map.of()));
 
     // Adjacent cells share one conditional block. Flush it before any raw child.
