@@ -173,7 +173,7 @@ public class MjSection extends AbstractSectionComponent {
    * @param html the {@code HtmlBuilder} instance used to construct the HTML and VML output
    */
   private void renderFullWidthContent(HtmlBuilder html) {
-    int containerWidth = globalContext.metadata().getContainerWidth();
+    int containerWidth = (int) renderContext.getContainerWidth();
     String bgColor = getAttribute("background-color");
     boolean hasBg = bgColor != null && !bgColor.isEmpty();
     boolean hasBgUrl = hasBackgroundUrl();

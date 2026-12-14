@@ -138,6 +138,37 @@ class UpstreamRenderingTest {
     assertEquals(1, byClass(body(section), "probe").size());
   }
 
+  @Test
+  void wrappedFullWidthBackgroundRespectsWrapperPaddingAndBorder() {
+    String html = body("<mj-wrapper padding='0 40px' border-left='10px solid red'>"
+      + "<mj-section full-width='full-width' background-url='bg.png'><mj-column/></mj-section></mj-wrapper>");
+    assertTrue(html.contains("max-width:510px;"));
+    assertTrue(html.contains("style=\"width:510px;\" width=\"510\""));
+  }
+
+  @Test
+  void heroPercentagePaddingUsesNumericPartForLayout() {
+    for (String padding : List.of("padding='10%'", "padding='5% 15%' padding-top='15%' padding-right='5%'")) {
+      String html = body("<mj-hero height='200px' " + padding + "><mj-image src='x' padding='0'/></mj-hero>");
+      assertTrue(html.contains("height=\"180\""));
+      assertTrue(html.contains("width=\"580\" height=\"auto\""));
+      int width = config.getMjmlVersion() == MjmlVersion.V5 ? 580 : 600;
+      assertTrue(html.contains("cellspacing=\"0\" style=\"width:" + width + "px;\" width=\"" + width + "\""));
+    }
+  }
+
+  @Test
+  void socialElementTagFontPrecedesParentAndItsDefault() {
+    for (String parent : List.of("", "font-family='Roboto'")) {
+      String html = render(
+        "<mjml><mj-head><mj-attributes><mj-social-element font-family='Arial'/></mj-attributes></mj-head>"
+          + "<mj-body><mj-section><mj-column><mj-social " + parent + "><mj-social-element name='facebook'>Follow"
+          + "</mj-social-element></mj-social></mj-column></mj-section></mj-body></mjml>");
+      assertTrue(html.contains("font-family:Arial;"));
+      assertFalse(html.contains("fonts.googleapis.com"));
+    }
+  }
+
   private List<HtmlElement> byClass(String html, String name) {
     return HtmlDocumentParser.parse(html).allDescendants().stream()
       .filter(el -> el.getClassNames().contains(name)).toList();

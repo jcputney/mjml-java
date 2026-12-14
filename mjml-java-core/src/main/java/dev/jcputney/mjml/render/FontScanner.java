@@ -57,14 +57,13 @@ final class FontScanner {
         && node.getAttribute("font-family") == null) || "mj-social".equals(tagName)) {
         fontFamily = null;
       } else if ("mj-social-element".equals(tagName)) {
-        String inlineFont = node.getAttribute("font-family");
-        if (node.getInnerHtml().isBlank() || (inlineFont != null && inlineFont.isEmpty())) {
+        MjmlNode parent = node.getParent();
+        if (node.getInnerHtml().isBlank()) {
           fontFamily = null;
-        } else if (inlineFont == null && node.getParent() != null) {
-          String parent = AttributeResolver.resolve(node.getParent(), "font-family", globalContext, Map.of());
-          if (parent != null && !parent.isEmpty()) {
-            fontFamily = parent;
-          }
+        } else if (parent != null && "mj-social".equals(parent.getTagName())
+          && AttributeResolver.resolveForElement(node, "font-family", globalContext) == null) {
+          fontFamily = AttributeResolver.resolve(parent, "font-family", globalContext, getComponentDefaults(
+            "mj-social"));
         }
       }
       if (fontFamily != null && !fontFamily.isEmpty()) {

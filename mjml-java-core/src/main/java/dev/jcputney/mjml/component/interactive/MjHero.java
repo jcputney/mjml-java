@@ -89,8 +89,8 @@ public class MjHero extends BodyComponent {
     // Compute inner height: declared height - top padding - bottom padding
     int innerHeight = 0;
     if (!height.isEmpty()) {
-      int paddingTop = (int) resolveShorthandSide("padding", "padding-top", 0);
-      int paddingBottom = (int) resolveShorthandSide("padding", "padding-bottom", 2);
+      int paddingTop = layoutPadding("padding-top", 0);
+      int paddingBottom = layoutPadding("padding-bottom", 2);
       int h = CssUnitParser.parseIntPx(height);
       innerHeight = Math.max(0, h - paddingTop - paddingBottom);
     }
@@ -173,8 +173,8 @@ public class MjHero extends BodyComponent {
     appendContentTd(html, backgroundUrl, backgroundColor, backgroundPosition, padding, verticalAlign, innerHeight);
 
     int childWidth = containerWidth
-      - (int) resolveShorthandSide("padding", "padding-left", 3)
-      - (int) resolveShorthandSide("padding", "padding-right", 1);
+      - layoutPadding("padding-left", 3)
+      - layoutPadding("padding-right", 1);
     int innerWidth = globalContext.getConfiguration().getMjmlVersion() == MjmlVersion.V5 ? childWidth : containerWidth;
     // MSO inner table — style="" must be present
     html.mso(() -> {
@@ -211,6 +211,16 @@ public class MjHero extends BodyComponent {
       + "mso-position-horizontal:center;position:absolute;top:0;width:" + (getAttribute("background-width", "")
         .isEmpty() ? containerWidth + "px" : escapeAttr(getAttribute("background-width")))
       + ";z-index:-3;\"" + source + " xmlns:v=\"urn:schemas-microsoft-com:vml\" />");
+  }
+
+  // Both MJML versions use the numeric prefix for layout math, even for percentages.
+  // Leave the CSS units intact in the rendered padding declarations.
+  private int layoutPadding(String side, int index) {
+    String override = getAttribute(side, "");
+    if (!override.isEmpty()) {
+      return CssUnitParser.parseIntPx(override);
+    }
+    return (int) CssUnitParser.parseShorthand(getAttribute("padding", "0").replace("%", ""))[index];
   }
 
   private void appendSpacerTd(HtmlBuilder html, String paddingPct) {

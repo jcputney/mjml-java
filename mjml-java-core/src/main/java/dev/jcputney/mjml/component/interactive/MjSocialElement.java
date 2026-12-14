@@ -391,10 +391,11 @@ public class MjSocialElement extends BodyComponent {
    * alongside the standard mj-attributes cascade.
    */
   private String getInheritedAttribute(MjSocial parent, String attrName, String defaultValue) {
-    // Check if explicitly set on this element
-    String value = node.getAttribute(attrName);
-    // Both upstream renderers treat an explicit empty font as clearing inheritance.
-    if (value != null && (!value.isEmpty() || "font-family".equals(attrName))) {
+    // Inline, class and tag fonts override the parent, including an explicit empty font.
+    boolean font = "font-family".equals(attrName);
+    String value = font ? AttributeResolver.resolveForElement(node, attrName, globalContext) : node.getAttribute(
+      attrName);
+    if (value != null && (font || !value.isEmpty())) {
       return value;
     }
     // Fall back to parent's attribute
