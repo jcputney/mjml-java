@@ -11,8 +11,8 @@
     <artifactId>mjml-java-resolvers</artifactId>
     <packaging>jar</packaging>
 
-    <name>mjml-java-resolvers</name>
-    <description>Additional IncludeResolver implementations for mjml-java: caching, URL, composite, and more</description>
+    <name>MJML for Java Resolvers</name>
+    <description>Additional IncludeResolver implementations including caching, URL, composite, and more</description>
 
     <dependencies>
         <dependency>

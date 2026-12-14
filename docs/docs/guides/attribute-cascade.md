@@ -5,7 +5,7 @@ title: Attribute Cascade
 
 # Attribute Cascade
 
-mjml-java resolves component attributes through a 5-level cascade, similar to how CSS specificity works. When a component calls `getAttribute("color")`, the value is looked up at each level in order, and the first non-null result wins.
+MJML for Java resolves component attributes through a 5-level cascade, similar to how CSS specificity works. When a component calls `getAttribute("color")`, the value is looked up at each level in order, and the first non-null result wins.
 
 ## The 5 Levels
 

@@ -1,4 +1,4 @@
-# mjml-java
+# MJML for Java
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Java 17+](https://img.shields.io/badge/Java-17%2B-orange.svg)](https://openjdk.org/)
@@ -8,7 +8,7 @@
 
 ---
 
-mjml-java converts [MJML](https://mjml.io/) email markup into responsive HTML entirely
+This independent renderer converts [MJML](https://mjml.io/) email markup into responsive HTML entirely
 in Java. No Node.js runtime, no native binaries, no external libraries -- just add the
 JAR and call `MjmlRenderer.render()`.
 
@@ -139,3 +139,8 @@ Full documentation is available at **[jcputney.github.io/mjml-java](https://jcpu
 ## License
 
 [MIT](LICENSE)
+
+## Trademarks
+
+Java is a registered trademark of Oracle and/or its affiliates.
+Oracle does not sponsor or endorse this independent project.

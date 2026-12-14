@@ -7,7 +7,7 @@
     <version>1.0.7-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>mjml-java-parent</name>
+    <name>MJML for Java Parent</name>
     <description>Pure Java MJML-to-HTML renderer with zero external dependencies</description>
     <url>https://github.com/jcputney/mjml-java</url>
 

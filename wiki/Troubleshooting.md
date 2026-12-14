@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Common issues and their solutions when using mjml-java.
+Common issues and their solutions when using MJML for Java.
 
 ## MjmlValidationException: Input size exceeds maximum
 
@@ -34,7 +34,7 @@ MjmlParseException: Failed to parse MJML input
 - Unescaped `&` characters in text content (use `&amp;`)
 - Unescaped `<` or `>` in attribute values
 
-**Solution:** Validate your MJML is well-formed XML. MJML components like `mj-text` and `mj-button` can contain HTML, which mjml-java handles via CDATA preprocessing, but the outer MJML structure must be valid XML.
+**Solution:** Validate your MJML is well-formed XML. MJML components like `mj-text` and `mj-button` can contain HTML, which MJML for Java handles via CDATA preprocessing, but the outer MJML structure must be valid XML.
 
 ```xml
 <!-- Correct -->
@@ -124,11 +124,11 @@ module my.app {
 
 **Possible causes:**
 
-1. **MJML version mismatch:** mjml-java targets MJML v4. The online editor may use a different version.
-2. **CSS inlining differences:** mjml-java uses its own CSS inlining engine, which may produce slightly different output than the `juice` npm package used by the official toolchain.
+1. **MJML version mismatch:** MJML for Java targets MJML v4. The online editor may use a different version.
+2. **CSS inlining differences:** MJML for Java uses its own CSS inlining engine, which may produce slightly different output than the `juice` npm package used by the official toolchain.
 3. **Whitespace differences:** Minor whitespace differences in the output are cosmetic and do not affect email rendering.
 
-**Solution:** If you encounter a significant rendering difference, please file an issue with the MJML input and both outputs (mjml-java and official MJML).
+**Solution:** If you encounter a significant rendering difference, please file an issue with the MJML input and both outputs (MJML for Java and official MJML).
 
 ## Empty output / no body rendered
 

@@ -5,7 +5,7 @@ title: Custom Components
 
 # Custom Components
 
-mjml-java supports custom components that extend the built-in MJML tag set. You can create your own components that render HTML (body components) or process metadata (head components), and register them through the configuration builder.
+MJML for Java supports custom components that extend the built-in MJML tag set. You can create your own components that render HTML (body components) or process metadata (head components), and register them through the configuration builder.
 
 ## Creating a Body Component
 

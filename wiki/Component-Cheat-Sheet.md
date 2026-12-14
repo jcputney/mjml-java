@@ -1,6 +1,6 @@
 # Component Cheat Sheet
 
-All 31 top-level MJML v4 renderable components supported by mjml-java.
+All 31 top-level MJML v4 renderable components supported by MJML for Java.
 
 ## Head Components (8)
 

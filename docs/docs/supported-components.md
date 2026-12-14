@@ -5,7 +5,7 @@ title: "Supported Components"
 
 # Supported Components
 
-mjml-java implements all 31 top-level MJML v4 renderable components. Each component listed below links to the official MJML documentation for attribute details, behavior, and visual examples.
+MJML for Java implements all 31 top-level MJML v4 renderable components. Each component listed below links to the official MJML documentation for attribute details, behavior, and visual examples.
 
 ## Head Components
 
@@ -60,7 +60,7 @@ mjml-java implements all 31 top-level MJML v4 renderable components. Each compon
 
 ## Include Support
 
-In addition to the 31 components above, mjml-java supports `mj-include` for splitting templates across files:
+In addition to the 31 components above, MJML for Java supports `mj-include` for splitting templates across files:
 
 ```xml
 <mj-include path="./header.mjml" />

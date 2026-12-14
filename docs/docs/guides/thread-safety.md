@@ -5,7 +5,7 @@ title: Thread Safety
 
 # Thread Safety
 
-mjml-java is designed for safe concurrent use. The static `MjmlRenderer.render()` methods can be called from multiple threads simultaneously without synchronization.
+MJML for Java is designed for safe concurrent use. The static `MjmlRenderer.render()` methods can be called from multiple threads simultaneously without synchronization.
 
 ## Why It's Thread-Safe
 
@@ -135,7 +135,7 @@ public class EmailController {
 
 ### Virtual Threads (Java 21+)
 
-mjml-java works with virtual threads. The render path uses brief synchronized blocks only for parser factory initialization and registry cache access, not for per-element processing, so contention is minimal:
+MJML for Java works with virtual threads. The render path uses brief synchronized blocks only for parser factory initialization and registry cache access, not for per-element processing, so contention is minimal:
 
 ```java
 try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {

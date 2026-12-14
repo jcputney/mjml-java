@@ -5,7 +5,7 @@ title: Resolver Types
 
 # Resolver Types
 
-mjml-java provides a pluggable `IncludeResolver` system for resolving `<mj-include>` paths. The core module includes basic resolvers, and the `mjml-java-resolvers` module adds advanced implementations.
+MJML for Java provides a pluggable `IncludeResolver` system for resolving `<mj-include>` paths. The core module includes basic resolvers, and the `mjml-java-resolvers` module adds advanced implementations.
 
 ## Core Resolvers (mjml-java-core)
 

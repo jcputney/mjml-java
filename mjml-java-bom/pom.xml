@@ -11,8 +11,8 @@
     <artifactId>mjml-java-bom</artifactId>
     <packaging>pom</packaging>
 
-    <name>mjml-java-bom</name>
-    <description>Bill of Materials for mjml-java modules</description>
+    <name>MJML for Java BOM</name>
+    <description>Bill of Materials for the MJML renderer modules</description>
 
     <dependencyManagement>
         <dependencies>
