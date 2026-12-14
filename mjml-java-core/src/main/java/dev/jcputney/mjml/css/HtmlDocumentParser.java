@@ -1,6 +1,7 @@
 
 package dev.jcputney.mjml.css;
 
+import dev.jcputney.mjml.util.HtmlTagScanner;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.LinkedHashMap;
@@ -86,10 +87,9 @@ public final class HtmlDocumentParser {
    * unterminated (signals parse loop should break).
    */
   private static int skipSpecialTag(String html, int pos, int len) {
-    // Skip comments (including MSO conditionals)
-    if (pos + 3 < len && html.startsWith("<!--", pos)) {
-      int commentEnd = html.indexOf("-->", pos + 4);
-      return commentEnd < 0 ? -1 : commentEnd + 3;
+    int commentEnd = HtmlTagScanner.skipComment(html, pos);
+    if (commentEnd != pos) {
+      return commentEnd;
     }
 
     // Skip DOCTYPE
@@ -132,7 +132,7 @@ public final class HtmlDocumentParser {
    * optionally skips raw text content. Returns the new parse position.
    */
   private static int handleOpeningTag(String html, int pos, Deque<HtmlElement> stack) {
-    int tagEnd = findTagEnd(html, pos);
+    int tagEnd = HtmlTagScanner.findTagEnd(html, pos);
     if (tagEnd < 0) {
       return html.length();
     }
@@ -254,22 +254,6 @@ public final class HtmlDocumentParser {
     }
 
     return new StyleExtractionResult(cleanHtml.toString(), css.toString());
-  }
-
-  private static int findTagEnd(String html, int tagStart) {
-    boolean inSingle = false;
-    boolean inDouble = false;
-    for (int i = tagStart + 1; i < html.length(); i++) {
-      char c = html.charAt(i);
-      if (c == '\'' && !inDouble) {
-        inSingle = !inSingle;
-      } else if (c == '"' && !inSingle) {
-        inDouble = !inDouble;
-      } else if (c == '>' && !inSingle && !inDouble) {
-        return i;
-      }
-    }
-    return -1;
   }
 
   // --- Helper methods ---

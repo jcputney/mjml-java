@@ -43,7 +43,6 @@ import dev.jcputney.mjml.component.interactive.MjSocial;
 import dev.jcputney.mjml.component.interactive.MjSocialElement;
 import dev.jcputney.mjml.context.GlobalContext;
 import dev.jcputney.mjml.context.RenderContext;
-import dev.jcputney.mjml.css.CssInliner;
 import dev.jcputney.mjml.parser.IncludeProcessor;
 import dev.jcputney.mjml.parser.MjmlDocument;
 import dev.jcputney.mjml.parser.MjmlNode;
@@ -124,85 +123,6 @@ public final class RenderPipeline {
       .matcher(html)
       .replaceAll("<!--[if mso | IE]></v:textbox></v:rect></td></tr></table><table ");
     return html;
-  }
-
-  private static String postProcessInlinedHtml(String html) {
-    StringBuilder sb = new StringBuilder(html.length());
-    int i = 0;
-    int len = html.length();
-    boolean inMsoComment = false;
-    boolean inTag = false;
-    char quoteChar = 0;
-    while (i < len) {
-      // Track MSO conditional comment boundaries to avoid modifying VML content
-      if (!inMsoComment && i + 4 <= len && html.startsWith("<!--", i)) {
-        inMsoComment = true;
-        sb.append("<!--");
-        i += 4;
-        continue;
-      }
-      if (inMsoComment && i + 3 <= len && html.startsWith("-->", i)) {
-        inMsoComment = false;
-        sb.append("-->");
-        i += 3;
-        continue;
-      }
-      if (inMsoComment) {
-        // Inside MSO conditional — copy verbatim (preserves VML self-closing tags)
-        sb.append(html.charAt(i));
-        i++;
-        continue;
-      }
-      char ch = html.charAt(i);
-      if (!inTag) {
-        if (ch == '<') {
-          inTag = true;
-        }
-        sb.append(ch);
-        i++;
-        continue;
-      }
-      if (quoteChar != 0) {
-        sb.append(ch);
-        if (ch == quoteChar) {
-          quoteChar = 0;
-        }
-        i++;
-        continue;
-      }
-      if (ch == '"' || ch == '\'') {
-        quoteChar = ch;
-        sb.append(ch);
-        i++;
-        continue;
-      }
-      if (ch == '>') {
-        inTag = false;
-        sb.append(ch);
-        i++;
-        continue;
-      }
-      // Only rewrite within tag syntax, never in text content.
-      if (i + 9 <= len && html.startsWith(" style=\"\"", i)) {
-        sb.append(" style");
-        i += 9;
-      } else if (i + 7 <= len && html.startsWith(" alt=\"\"", i)) {
-        // " alt=\"\"" -> " alt" (cheerio converts empty alt to boolean attribute)
-        sb.append(" alt");
-        i += 7;
-      } else if (i + 3 <= len
-        && html.charAt(i) == ' '
-        && html.charAt(i + 1) == '/'
-        && html.charAt(i + 2) == '>') {
-        // " />" -> ">"
-        sb.append('>');
-        i += 3;
-      } else {
-        sb.append(html.charAt(i));
-        i++;
-      }
-    }
-    return sb.toString();
   }
 
   private static void warnUnresolvedIncludes(MjmlNode node) {
@@ -296,23 +216,7 @@ public final class RenderPipeline {
       // Phase 7: Assemble skeleton
       String html = HtmlSkeleton.assemble(bodyHtml, globalContext);
 
-      // Phase 7b: CSS inlining (inline styles from mj-style inline="inline")
-      if (!globalContext.styles().getInlineStyles().isEmpty()) {
-        StringBuilder inlineCss = new StringBuilder();
-        for (String css : globalContext.styles().getInlineStyles()) {
-          inlineCss.append(css).append("\n");
-        }
-        html = CssInliner.inlineAdditionalOnly(html, inlineCss.toString());
-        // Post-processing to match official MJML v4 output exactly.
-        // The official MJML toolchain uses juice for CSS inlining, which rewrites
-        // all HTML elements through cheerio. This round-trip serialization introduces
-        // two side effects in the final output:
-        // 1. cheerio serializes empty style attributes without quotes: style="" -> style
-        // 2. cheerio serializes self-closing tags without the slash: /> -> >
-        // Our CSS inliner preserves the original markup, so we apply these
-        // transformations explicitly to match the expected golden output.
-        html = postProcessInlinedHtml(html);
-      }
+      html = InlineCss.apply(html, globalContext.styles().getInlineStyles());
 
       return new MjmlRenderResult(
         html,
