@@ -9,9 +9,11 @@ import dev.jcputney.mjml.context.RenderContext;
 import dev.jcputney.mjml.parser.MjmlNode;
 import dev.jcputney.mjml.util.CssUnitParser;
 import dev.jcputney.mjml.util.HtmlBuilder;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import static dev.jcputney.mjml.util.HtmlBuilder.attrs;
 import static dev.jcputney.mjml.util.HtmlBuilder.unsortedAttrs;
 
@@ -53,8 +55,7 @@ public class MjCarousel extends BodyComponent {
 
   // Render-scoped state — set once at the start of render(), used by all helper methods
   private String carouselId;
-  private List<MjmlNode> images;
-  private int count;
+  private List<Slide> slides;
   private String borderRadius;
   private int containerWidth;
 
@@ -77,13 +78,16 @@ public class MjCarousel extends BodyComponent {
 
   @Override
   public String render() {
-    images = node.getChildrenByTag("mj-carousel-image");
+    List<MjmlNode> images = node.getChildrenByTag("mj-carousel-image");
     if (images.isEmpty()) {
       return "";
     }
 
-    count = images.size();
     carouselId = "mj-carousel-" + hexId;
+    slides = new ArrayList<>(images.size());
+    for (int index = 0; index < images.size(); index++) {
+      slides.add(new Slide(carouselId, images.get(index), index, images.size()));
+    }
     borderRadius = getAttribute("border-radius", "6px");
     containerWidth = (int) renderContext.getContainerWidth();
 
@@ -123,15 +127,15 @@ public class MjCarousel extends BodyComponent {
 
   /** Renders the hidden radio inputs that track carousel state. */
   private void renderRadioInputs(HtmlBuilder html) {
-    for (int i = 1; i <= count; i++) {
+    for (Slide slide : slides) {
       var inputAttrs = new LinkedHashMap<String, String>();
-      inputAttrs.put("class", "mj-carousel-radio " + carouselId + "-radio " + carouselId + "-radio-" + i);
-      if (i == 1) {
+      inputAttrs.put("class", "mj-carousel-radio " + carouselId + "-radio " + slide.radioId());
+      if (slide.first()) {
         inputAttrs.put("checked", "checked");
       }
       inputAttrs.put("type", "radio");
       inputAttrs.put("name", "mj-carousel-radio-" + hexId);
-      inputAttrs.put("id", carouselId + "-radio-" + i);
+      inputAttrs.put("id", slide.radioId());
       inputAttrs.put("style", "display:none;mso-hide:all;");
       html.rawVerbatim("<input" + unsortedAttrs(inputAttrs) + " />");
     }
@@ -144,8 +148,8 @@ public class MjCarousel extends BodyComponent {
     String tbWidth = getAttribute("tb-width", "");
     int tbWidthInt = tbWidth.isEmpty() ? 0 : CssUnitParser.parseIntPx(tbWidth);
 
-    for (int i = 1; i <= count; i++) {
-      MjmlNode imgNode = images.get(i - 1);
+    for (Slide slide : slides) {
+      MjmlNode imgNode = slide.image();
       String thumbSrc = imgNode.getAttribute("thumbnails-src", "");
       if (thumbSrc == null || thumbSrc.isEmpty()) {
         thumbSrc = imgNode.getAttribute("src", "");
@@ -163,12 +167,12 @@ public class MjCarousel extends BodyComponent {
         + (tbWidthInt > 0 ? tbWidthInt + "px" : tbWidth)
         + ";";
       String tbClass =
-        "mj-carousel-thumbnail " + carouselId + "-thumbnail " + carouselId + "-thumbnail-" + i + " ";
+        "mj-carousel-thumbnail " + carouselId + "-thumbnail " + slide.thumbnail() + " ";
       String imgWidth = String.valueOf(tbWidthInt > 0 ? tbWidthInt : tbWidth.replace("px", ""));
 
       var anchorAttrs = new LinkedHashMap<String, String>();
       anchorAttrs.put("style", tbStyle);
-      anchorAttrs.put("href", "#" + i);
+      anchorAttrs.put("href", "#" + slide.number());
       anchorAttrs.put("target", "_blank");
       anchorAttrs.put("class", tbClass);
 
@@ -180,7 +184,7 @@ public class MjCarousel extends BodyComponent {
 
       // Thumbnail: <a><label><img/></label></a> — all inline
       html.rawVerbatim("<a" + unsortedAttrs(anchorAttrs) + ">"
-        + "<label for=\"" + carouselId + "-radio-" + i + "\">"
+        + "<label for=\"" + slide.radioId() + "\">"
         + "<img" + unsortedAttrs(imgAttrs) + " />"
         + "</label>"
         + "</a>");
@@ -200,14 +204,14 @@ public class MjCarousel extends BodyComponent {
 
           html.wrap("td", attrs("style", "padding:0px;"),
             () -> html.wrap("div", attrs("class", "mj-carousel-images"), () -> {
-              for (int i = 1; i <= count; i++) {
-                MjmlNode imgNode = images.get(i - 1);
-                RenderContext childContext = renderContext.withPosition(i - 1, i == 1, i == count);
+              for (Slide slide : slides) {
+                MjmlNode imgNode = slide.image();
+                RenderContext childContext = slide.position(renderContext);
                 BaseComponent component = registry.createComponent(imgNode, globalContext, childContext);
                 String imageHtml = renderCarouselImage(component);
-                String divStyle = (i == 1) ? "" : "display:none;mso-hide:all;";
+                String divStyle = slide.first() ? "" : "display:none;mso-hide:all;";
                 html.openInline("div",
-                  attrs("class", "mj-carousel-image mj-carousel-image-" + i + " ", "style", divStyle))
+                  attrs("class", "mj-carousel-image " + slide.imageClass() + " ", "style", divStyle))
                   .text(imageHtml)
                   .closeInlineLn("div");
               }
@@ -228,9 +232,9 @@ public class MjCarousel extends BodyComponent {
         imgAttrs.put("style", "display:block;width:" + iconWidthNum + "px;height:auto;");
         imgAttrs.put("width", iconWidthNum);
 
-        for (int i = 1; i <= count; i++) {
-          String labelClass = "mj-carousel-" + direction + " mj-carousel-" + direction + "-" + i;
-          html.openInline("label", attrs("for", carouselId + "-radio-" + i, "class", labelClass));
+        for (Slide slide : slides) {
+          String labelClass = "mj-carousel-" + direction + " " + slide.controlClass(direction);
+          html.openInline("label", attrs("for", slide.radioId(), "class", labelClass));
           html.selfClose("img", unsortedAttrs(imgAttrs));
           html.closeInline("label");
         }
@@ -240,15 +244,15 @@ public class MjCarousel extends BodyComponent {
 
   /** Renders the MSO/Outlook fallback showing only the first image. */
   private void renderMsoFallback(HtmlBuilder html) {
-    MjmlNode firstImgNode = images.get(0);
-    RenderContext firstContext = renderContext.withPosition(0, true, count == 1);
-    BaseComponent firstComponent = registry.createComponent(firstImgNode, globalContext, firstContext);
+    Slide first = slides.get(0);
+    BaseComponent firstComponent = registry.createComponent(first.image(), globalContext, first.position(
+      renderContext));
 
     String firstImageHtml = renderCarouselImage(firstComponent);
 
     // Uses <!--[if mso]> (not mso | IE) — Outlook-only fallback
     html.rawVerbatim("<!--[if mso]>");
-    html.wrap("div", attrs("class", "mj-carousel-image mj-carousel-image-1 ", "style", "") + " ",
+    html.wrap("div", attrs("class", "mj-carousel-image " + first.imageClass() + " ", "style", "") + " ",
       () -> html.text(firstImageHtml));
     html.rawVerbatim("<![endif]-->");
   }
@@ -307,106 +311,75 @@ public class MjCarousel extends BodyComponent {
       """.formatted(carouselId, iconWidthNum));
   }
 
-  /** Appends CSS rules for hiding all images and showing the active image per radio state. */
-  private void appendRadioVisibilityCss(StringBuilder css) {
-    // Hide all images when any radio is checked
-    appendCssRuleBlock(
-      css,
-      count,
-      (sb, i) -> {
-        sb.append(".").append(carouselId).append("-radio:checked");
-        sb.append(siblingChain(i));
-        sb.append("+.mj-carousel-content .mj-carousel-image");
-      },
-      "  display: none !important;\n");
+  /** Markup uses one-based numbers. Render positions and sibling distances are zero-based. */
+  private record Slide(String carouselId, MjmlNode image, int index, int count) {
+    int number() {
+      return index + 1;
+    }
 
-    // Show specific image when its radio is checked
-    appendCssRuleBlock(
-      css,
-      count,
-      (sb, i) -> {
-        int idx = i + 1;
-        sb.append(".")
-          .append(carouselId)
-          .append("-radio-")
-          .append(idx)
-          .append(":checked");
-        sb.append(siblingChain(count - idx));
-        sb.append("+.mj-carousel-content .mj-carousel-image-").append(idx);
-      },
-      "  display: block !important;\n");
+    boolean first() {
+      return index == 0;
+    }
+
+    RenderContext position(RenderContext parent) {
+      return parent.withPosition(index, first(), number() == count);
+    }
+
+    String radioId() {
+      return carouselId + "-radio-" + number();
+    }
+
+    String thumbnail() {
+      return carouselId + "-thumbnail-" + number();
+    }
+
+    String imageClass() {
+      return "mj-carousel-image-" + number();
+    }
+
+    String siblingsAfter() {
+      return "+*".repeat(count - number());
+    }
+
+    String checked() {
+      return "." + radioId() + ":checked" + siblingsAfter() + "+.mj-carousel-content .";
+    }
+
+    String controlClass(String direction) {
+      return "mj-carousel-" + direction + "-" + number();
+    }
+
+    int nextIndex() {
+      return number() == count ? 0 : index + 1;
+    }
+
+    int previousIndex() {
+      return first() ? count - 1 : index - 1;
+    }
   }
 
-  /** Appends CSS rules for previous/next navigation icon visibility. */
+  private void appendRadioVisibilityCss(StringBuilder css) {
+    // The generic hide selectors appear in increasing sibling-distance order in MJML.
+    appendCssRuleBlock(css, slide -> "." + carouselId + "-radio:checked" + "+*".repeat(slide.index())
+      + "+.mj-carousel-content .mj-carousel-image", "display: none");
+    appendCssRuleBlock(css, slide -> slide.checked() + slide.imageClass(), "display: block");
+  }
+
   private void appendNavigationCss(StringBuilder css) {
     css.append(".mj-carousel-previous-icons,\n");
     css.append(".mj-carousel-next-icons,\n");
-
-    // Next: radio-i shows next-(i+1), circular — these selectors always end with comma
-    for (int i = 1; i <= count; i++) {
-      int nextIdx = (i % count) + 1;
-      css.append(".").append(carouselId).append("-radio-").append(i).append(":checked");
-      css.append(siblingChain(count - i));
-      css.append("+.mj-carousel-content .mj-carousel-next-").append(nextIdx);
-      css.append(",\n");
+    for (Slide slide : slides) {
+      css.append(slide.checked()).append(slides.get(slide.nextIndex()).controlClass("next")).append(",\n");
     }
-
-    // Previous: radio-i shows previous-((i-2+N)%N+1), circular
-    appendCssRuleBlock(
-      css,
-      count,
-      (sb, i) -> {
-        int idx = i + 1;
-        int prevIdx = ((idx - 2 + count) % count) + 1;
-        sb.append(".")
-          .append(carouselId)
-          .append("-radio-")
-          .append(idx)
-          .append(":checked");
-        sb.append(siblingChain(count - idx));
-        sb.append("+.mj-carousel-content .mj-carousel-previous-").append(prevIdx);
-      },
-      "  display: block !important;\n");
+    appendCssRuleBlock(css, slide -> slide.checked() + slides.get(slide.previousIndex()).controlClass("previous"),
+      "display: block");
   }
 
-  /** Appends CSS rules for thumbnail selected border, hover behavior, and visibility. */
   private void appendThumbnailCss(StringBuilder css, String tbHoverBorderColor, String tbSelectedBorderColor) {
-    // Active thumbnail selected border color
     if (!tbSelectedBorderColor.isEmpty()) {
-      appendCssRuleBlock(
-        css,
-        count,
-        (sb, i) -> {
-          int idx = i + 1;
-          sb.append(".")
-            .append(carouselId)
-            .append("-radio-")
-            .append(idx)
-            .append(":checked");
-          sb.append(siblingChain(count - idx));
-          sb.append("+.mj-carousel-content .")
-            .append(carouselId)
-            .append("-thumbnail-")
-            .append(idx);
-        },
-        "  border-color: " + tbSelectedBorderColor + " !important;\n");
+      appendCssRuleBlock(css, slide -> slide.checked() + slide.thumbnail(), "border-color: " + tbSelectedBorderColor);
     }
-
-    // Show thumbnails as inline-block when radio checked
-    appendCssRuleBlock(
-      css,
-      count,
-      (sb, i) -> {
-        int idx = i + 1;
-        sb.append(".")
-          .append(carouselId)
-          .append("-radio-")
-          .append(idx)
-          .append(":checked");
-        sb.append(siblingChain(count - idx));
-        sb.append("+.mj-carousel-content .").append(carouselId).append("-thumbnail");
-      },
-      "  display: inline-block !important;\n");
+    appendCssRuleBlock(css, slide -> slide.checked() + carouselId + "-thumbnail", "display: inline-block");
 
     css.append("""
       .mj-carousel-image img+div,
@@ -416,19 +389,9 @@ public class MjCarousel extends BodyComponent {
 
       """);
 
-    // Thumbnail hover: hide all images (iterates count-1 down to 0)
-    appendCssRuleBlock(
-      css,
-      count,
-      (sb, i) -> {
-        int level = count - 1 - i;
-        sb.append(".").append(carouselId).append("-thumbnail:hover");
-        sb.append(siblingChain(level));
-        sb.append("+.mj-carousel-main .mj-carousel-image");
-      },
-      "  display: none !important;\n");
+    appendCssRuleBlock(css, slide -> "." + carouselId + "-thumbnail:hover" + slide.siblingsAfter()
+      + "+.mj-carousel-main .mj-carousel-image", "display: none");
 
-    // Thumbnail hover border color
     if (!tbHoverBorderColor.isEmpty()) {
       css.append("""
         .mj-carousel-thumbnail:hover {
@@ -438,56 +401,24 @@ public class MjCarousel extends BodyComponent {
         """.formatted(tbHoverBorderColor));
     }
 
-    // Thumbnail hover: show specific image
-    appendCssRuleBlock(
-      css,
-      count,
-      (sb, i) -> {
-        int idx = i + 1;
-        sb.append(".")
-          .append(carouselId)
-          .append("-thumbnail-")
-          .append(idx)
-          .append(":hover");
-        sb.append(siblingChain(count - idx));
-        sb.append("+.mj-carousel-main .mj-carousel-image-").append(idx);
-      },
-      "  display: block !important;\n");
+    appendCssRuleBlock(css, slide -> "." + slide.thumbnail() + ":hover" + slide.siblingsAfter()
+      + "+.mj-carousel-main ." + slide.imageClass(), "display: block");
   }
 
-  /**
-   * Appends a CSS rule block consisting of comma-separated selectors followed by a declaration
-   * block. The selectorWriter is called with a zero-based index to generate each selector.
-   *
-   * @param css            the output buffer
-   * @param count          the number of selectors to generate
-   * @param selectorWriter writes the selector for the given zero-based index
-   * @param declarations   the CSS declarations inside the rule block (already indented)
-   */
-  private void appendCssRuleBlock(StringBuilder css, int count, SelectorWriter selectorWriter, String declarations) {
-    for (int i = 0; i < count; i++) {
-      selectorWriter.write(css, i);
-      if (i < count - 1) {
+  private void appendCssRuleBlock(StringBuilder css, Function<Slide, String> selector, String declaration) {
+    for (Slide slide : slides) {
+      if (!slide.first()) {
         css.append(",\n");
-      } else {
-        css.append(" {\n");
-        css.append(declarations);
-        css.append("}\n\n");
       }
+      css.append(selector.apply(slide));
     }
-  }
-
-  /** Functional interface for writing a single CSS selector into a StringBuilder. */
-  @FunctionalInterface
-  private interface SelectorWriter {
-    void write(StringBuilder sb, int index);
+    css.append(" {\n  ").append(declaration).append(" !important;\n}\n\n");
   }
 
   /** Appends fallback CSS rules: noinput, OWA, and Yahoo media query. */
   private void appendFallbackCss(StringBuilder css) {
-    String yahooSelector = "." + carouselId + "-radio-1:checked"
-      + siblingChain(count - 1)
-      + "+.mj-carousel-content ." + carouselId + "-thumbnail-1";
+    Slide first = slides.get(0);
+    String yahooSelector = first.checked() + first.thumbnail();
 
     css.append("""
       .mj-carousel noinput {
@@ -520,13 +451,5 @@ public class MjCarousel extends BodyComponent {
         }
       }
       """.formatted(carouselId, yahooSelector));
-  }
-
-  /**
-   * Builds a sibling combinator chain of the form "+*+*+..." with the given number of "+*"
-   * segments.
-   */
-  private String siblingChain(int starCount) {
-    return "+*".repeat(starCount);
   }
 }
