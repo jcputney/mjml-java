@@ -54,7 +54,7 @@ spring:
 
 | Property | Default | Description |
 |---|---|---|
-| `spring.mjml.version` | `V5` | Rendering version in mjml-java 2.x. Set `V4` to retain 1.x output. |
+| `spring.mjml.version` | `V5` | Added in 2.x. Set `V4` for MJML 4 compatibility. Version 1.x always renders MJML 4. |
 | `spring.mjml.language` | `"und"` | HTML `lang` attribute |
 | `spring.mjml.direction` | `"auto"` | Text direction: `"ltr"`, `"rtl"`, `"auto"` |
 | `spring.mjml.sanitize-output` | `true` | Escape HTML special characters in attribute values |

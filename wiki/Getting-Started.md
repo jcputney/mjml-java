@@ -1,5 +1,7 @@
 # Getting Started
 
+MJML for Java 1.x uses MJML 4. Version 2.x defaults to MJML 5. To use MJML 4 in 2.x, pass `MjmlConfiguration.builder().mjmlVersion(MjmlVersion.V4).build()` to the renderer or set `spring.mjml.version=V4`.
+
 ## Installation
 
 ### Maven
@@ -8,20 +10,20 @@
 <dependency>
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-core</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.0.6</version>
 </dependency>
 ```
 
 ### Gradle (Groovy DSL)
 
 ```groovy
-implementation 'dev.jcputney:mjml-java-core:1.0.1-SNAPSHOT'
+implementation 'dev.jcputney:mjml-java-core:1.0.6'
 ```
 
 ### Gradle (Kotlin DSL)
 
 ```kotlin
-implementation("dev.jcputney:mjml-java-core:1.0.1-SNAPSHOT")
+implementation("dev.jcputney:mjml-java-core:1.0.6")
 ```
 
 ### JPMS (module-info.java)
@@ -103,7 +105,7 @@ For additional resolver implementations (`UrlIncludeResolver`, `CachingIncludeRe
 <dependency>
     <groupId>dev.jcputney</groupId>
     <artifactId>mjml-java-resolvers</artifactId>
-    <version>1.0.1-SNAPSHOT</version>
+    <version>1.0.6</version>
 </dependency>
 ```
 

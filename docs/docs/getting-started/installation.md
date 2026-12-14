@@ -7,6 +7,10 @@ title: Installation
 
 MJML for Java is a pure Java MJML-to-HTML renderer with **zero external dependencies** (for the core module). It requires Java 17 or later.
 
+## Choosing a rendering version
+
+MJML for Java 1.x renders MJML 4. Version 2.x defaults to MJML 5 and adds a [configuration option](./configuration.md#choosing-a-rendering-version) for MJML 4. The dependency examples below track the published release.
+
 ## Modules
 
 MJML for Java is a multi-module project. Most users only need the core module:

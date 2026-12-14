@@ -25,7 +25,8 @@ JAR and call `MjmlRenderer.render()`.
 
 ## Upgrading to 2.x
 
-The 2.x development branch defaults to MJML 5. The 1.x releases use MJML 4.
+MJML for Java 2.x defaults to MJML 5. The 1.x releases use MJML 4.
+The version selector requires 2.x.
 To retain the earlier rendering rules when upgrading, pass a version to the renderer.
 
 ```java
@@ -39,6 +40,10 @@ String html = MjmlRenderer.render(template, config).html();
 
 For Spring Boot, set `spring.mjml.version=V4`. The setting applies to the configured
 renderer. Different renderers can use different versions in the same application.
+
+Both modes include rendering fixes, so even V4 output can differ from 1.x.
+For example, an unspecified `mj-spacer` height now defaults to `20px` and
+`mj-hero` defaults to `fixed-height`.
 
 Review templates that use section gutters, hero padding, social icon borders,
 carousel thumbnails, accordion controls or Outlook column widths. MJML 5 also

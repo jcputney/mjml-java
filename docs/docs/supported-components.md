@@ -5,7 +5,7 @@ title: "Supported Components"
 
 # Supported Components
 
-MJML for Java implements all 31 top-level MJML v4 renderable components. Each component listed below links to the official MJML documentation for attribute details, behavior, and visual examples.
+MJML for Java implements all 31 top-level renderable components. Version 2.x defaults to MJML 5 and supports [MJML 4 compatibility mode](./getting-started/configuration.md#choosing-a-rendering-version). Each component listed below links to the official MJML documentation for attribute details, behavior, and visual examples.
 
 ## Head Components
 

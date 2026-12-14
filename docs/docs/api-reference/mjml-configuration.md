@@ -32,7 +32,7 @@ MjmlConfiguration config = MjmlConfiguration.defaults();
 |--------|------|---------|-------------|
 | `language(String)` | `String` | `"und"` | Fallback when `<mjml>` omits `lang` or leaves it blank. A blank fallback resolves to `"und"`. |
 | `direction(String)` | `String` | `"auto"` | Fallback for missing or invalid root `dir`: `"auto"`, `"ltr"`, or `"rtl"`. Accepts a `Direction` enum or string. |
-| `mjmlVersion(MjmlVersion)` | `MjmlVersion` | `MjmlVersion.V5` | Select `MjmlVersion.V4` to keep the rendering behavior of mjml-java 1.x. |
+| `mjmlVersion(MjmlVersion)` | `MjmlVersion` | `MjmlVersion.V5` | In 2.x, select `MjmlVersion.V4` for MJML 4 compatibility. |
 | `includeResolver(IncludeResolver)` | `IncludeResolver` | `null` | Resolver for `<mj-include>` paths (see [IncludeResolver](./include-resolver.md)) |
 | `registerComponent(String, ComponentFactory)` | `String`, `ComponentFactory` | (none) | Register a custom component tag name and its factory |
 | `sanitizeOutput(boolean)` | `boolean` | `true` | Escape HTML special characters in attribute values to prevent XSS |

@@ -69,6 +69,8 @@ jobs:
 
           FILES=(
             README.md
+            wiki/Home.md
+            wiki/Getting-Started.md
             docs/docs/getting-started/installation.md
             docs/docs/guides/resolvers.md
             docs/docs/guides/spring-boot.md
